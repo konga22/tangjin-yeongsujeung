@@ -1,0 +1,17 @@
+/* 모든 화면이 쓰는 값 한 벌. 숫자를 화면마다 새로 쓰지 않는다. */
+:root {
+  --bg: #F2F2EE;        /* 감열지 회백색 */
+  --paper: #FBFBF8;     /* 영수증 종이 */
+  --ink: #191F28;
+  --sub: #6B7280;
+  --accent: #E53935;    /* 탕진 레드: 큰 버튼·도장·합계 밑줄에만 */
+  --on-accent: #FFFFFF;
+  --dash: rgba(25, 31, 40, .28);
+  --soft: rgba(25, 31, 40, .06);
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px;
+  --row-h: 76px;
+  --font: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, 'Courier New', monospace;
+  --t-title: 21px; --t-body: 15px; --t-sub: 12.5px; --t-big: 44px;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+}

@@ -1,0 +1,60 @@
+import * as store from './store.js';
+import { S, go, view, loading } from './app.js';
+import { $, esc, won, toast, haptic } from './ui.js';
+import { amountText } from './home.js';
+
+export async function startRoute(m, q) {
+  const has = store.rooms().length > 0;
+  view().innerHTML = `<section class="screen start"><h1>${has && q.get('new') ? '새 방 만들기' : '탕진영수증'}</h1>
+    <div class="choice"><button data-h="0">금액 공개 방<small>금액이 보여요</small></button><button data-h="1">동전 단계 방<small>동전 개수로만</small></button></div>
+    ${has ? `<button class="link" id="back">돌아가기</button>` : `<button class="link" id="demo">시연 방 구경하기</button>`}</section>`;
+  document.querySelectorAll('.choice button').forEach((b) => { b.onclick = async () => {
+    b.disabled = true;
+    try { S.code = await store.createRoom('우리 방', b.dataset.h === '1'); S.news = null; go('#/'); } catch { b.disabled = false; toast('방을 만들지 못했어요. 다시 해 주세요'); }
+  }; });
+  const dm = $('#demo'); if (dm) dm.onclick = async () => { await store.load('DEMO'); store.setCurrent('DEMO'); S.code = 'DEMO'; S.news = null; go('#/'); };
+  const bk = $('#back'); if (bk) bk.onclick = () => go('#/');
+}
+
+// 초대 링크 첫 화면: 가입 없이 최신 항목 + 도장 두 개
+export async function inviteRoute(m, q) {
+  const code = m[1].toUpperCase(); loading();
+  let d; try { d = await store.load(code); } catch { d = null; }
+  if (!d) return notFound();
+  const itemId = q.get('item');
+  const sorted = [...d.items].filter((i) => i.kind !== 'none').sort((a, b) => b.created_at - a.created_at);
+  const cart = itemId ? d.carts.find((c) => c.id === itemId) : null;
+  const item = cart ? null : (itemId && d.items.find((i) => i.id === itemId)) || sorted[0];
+  const target = cart || item;
+  const type = cart ? 'cart' : 'item', kinds = cart ? ['사라', '참아'] : ['ㅇㅈ', '미쳤냐'];
+  const hide = d.room.hide_amount;
+  if (!target) {   // 방이 비어 있으면 바로 들어와서 첫 줄을 찍게 한다
+    view().innerHTML = `<section class="screen notfound"><h1>${esc(d.room.name)}</h1><p class="sub">아직 영수증이 비었어요</p><button class="big" id="join" style="max-width:300px">내 것 먼저 찍기</button></section>`;
+    $('#join').onclick = async () => { await store.joinRoom(code); S.code = code; S.news = null; go('#/add'); }; return;
+  }
+  const img = (cart ? cart.image : item.photo) || '';
+  const title = cart ? cart.title : item.name;
+  const price = cart ? (cart.price ? won(cart.price) + '원' : '') : amountText(item, hide) + (item.kind === 'none' || hide ? '' : '원');
+  view().innerHTML = `<section class="screen invite"><div class="hero"><div class="photo" style="${img ? `background-image:url('${img.replace(/'/g, '%27')}')` : ''}"></div>
+    <div class="info"><b>${esc(title)}</b><span class="mono">${price}</span></div><div class="by">${esc(target.nick)}님이 올렸어요</div></div>
+    <div class="ask">${esc(target.nick)}님이 도장을 기다려요</div>
+    <div class="two">${kinds.map((k) => `<button data-k="${k}">${k}</button>`).join('')}</div></section>`;
+  document.querySelectorAll('.two button').forEach((b) => { b.onclick = async () => {
+    document.querySelectorAll('.two button').forEach((x) => (x.disabled = true)); haptic(20);
+    const kind = b.dataset.k; await store.joinRoom(code); S.code = code; S.news = null;
+    try { await store.putStamp(code, type, target.id, kind, ''); } catch { toast('도장을 찍지 못했어요'); }
+    joined(code, type, target, kind);
+  }; });
+}
+function joined(code, type, target, kind) {
+  view().innerHTML = `<section class="screen joined"><div class="bigstamp">${esc(kind)}</div><h1>방에 들어왔어요</h1>
+    <input class="inp" id="nn" maxlength="10" value="${esc(store.me.nick)}" aria-label="내 별명">
+    <button class="big" id="mine">내 것도 하나 찍기</button><button class="link" id="home">방 구경하기</button></section>`;
+  const save = async () => { const v = $('#nn').value.trim(); if (v && v !== store.me.nick) { store.setNick(v); try { await store.putStamp(code, type, target.id, kind, ''); } catch {} } };
+  $('#mine').onclick = async () => { await save(); go('#/add'); };
+  $('#home').onclick = async () => { await save(); go('#/'); };
+}
+function notFound() {
+  view().innerHTML = `<section class="screen notfound"><h1>이 방을 찾을 수 없어요.</h1><button class="big" id="mk" style="max-width:260px">방 만들기</button></section>`;
+  $('#mk').onclick = () => go('#/start?new=1');
+}

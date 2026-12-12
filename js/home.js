@@ -1,0 +1,118 @@
+import * as store from './store.js';
+import { S, go, render, view, D, headHtml, bindHead, copyInvite, loading } from './app.js';
+import { $, esc, won, dlabel, dkey, todayKey, ago, sheet, toast, banner, haptic, reduceMotion, closeSheet } from './ui.js';
+
+const coinHtml = (n) => Array.from({ length: Math.min(n, 3) }, () => '<i class="coin"></i>').join('') + (n > 3 ? n : '');
+export const amountText = (it, hide) => (it.kind === 'none' ? '0원' : hide ? coinHtml(it.amount) : won(it.amount));
+function amountSpans(it, hide, print) {
+  if (it.kind === 'none') return '0원';
+  if (hide) return coinHtml(it.amount);
+  const s = won(it.amount); if (!print) return s;
+  const n = s.length; return [...s].map((c, i) => `<span class="ch" style="animation-delay:${(n - 1 - i) * 0.03}s">${esc(c)}</span>`).join('');
+}
+function stampChips(list, mineId, pop) {
+  const g = {}; list.forEach((s) => { (g[s.kind] = g[s.kind] || { n: 0, mine: false }).n++; if (s.author_id === mineId) g[s.kind].mine = true; });
+  return Object.entries(g).map(([k, v]) => `<span class="stp ${v.mine ? 'mine' : ''} ${pop ? 'pop' : ''}">${esc(k)}${v.n > 1 ? `<i>${v.n}</i>` : ''}</span>`).join('');
+}
+export function rowHtml(it, d, print) {
+  const hide = d.room.hide_amount, st = store.stampsOf(d, it.id), withLine = st.filter((s) => s.line).sort((a, b) => b.created_at - a.created_at)[0];
+  const pop = S.popIds.has(it.id);
+  const th = it.kind === 'none' ? '<div class="th">0</div>' : `<div class="th" style="${it.photo ? `background-image:url('${it.photo.replace(/'/g, '%27')}')` : ''}"></div>`;
+  const cm = withLine ? `<span class="cm">${esc(withLine.nick)} · ${esc(withLine.line)}</span>` : `<span class="cm">${esc(it.nick)} · ${ago(it.created_at)}</span>`;
+  return `<button class="row ${it.kind === 'none' ? 'zero' : ''} ${print ? 'printing' : ''}" data-id="${esc(it.id)}">${th}<div class="nm">${esc(it.name)}</div><div class="am">${amountSpans(it, hide, print)}</div><div class="meta">${stampChips(st, store.me.uid, pop)}${cm}</div></button>`;
+}
+function bigNumber(d, st) {
+  const hide = d.room.hide_amount;
+  return hide ? `<u>${st.total}</u><small>개</small>` : `<u>${won(st.total)}</u><small>원</small>`;
+}
+function newsLine() {
+  const n = S.news; if (!n || !n.length) return '';
+  const f = n[0]; return `${esc(f.nick)}가 ${esc(f.itemName)}에 ${esc(f.kind)} 도장${n.length > 1 ? ` · ${n.length - 1}개 더` : ''}`;
+}
+function computeNews(d) {
+  const seen = store.lastSeen(S.code);
+  const mine = new Set(d.items.filter((i) => i.author_id === store.me.uid).map((i) => i.id));
+  const news = d.stamps.filter((s) => s.target_type === 'item' && mine.has(s.target_id) && s.author_id !== store.me.uid && s.created_at > seen).sort((a, b) => b.created_at - a.created_at)
+    .map((s) => ({ ...s, itemName: d.items.find((i) => i.id === s.target_id)?.name || '' }));
+  S.news = news; S.popIds = new Set(news.map((s) => s.target_id)); store.markSeen(S.code);
+}
+
+export async function homeRoute() {
+  if (!S.code) return go('#/start');
+  if (!store.data(S.code)) { loading(); const d = await store.load(S.code); if (!d) { store.setCurrent(null); S.code = null; return go('#/start'); } }
+  if (S.news === null) computeNews(D());
+  drawHome();
+}
+export function drawHome() {
+  const d = D(), st = store.stats(d), hide = d.room.hide_amount, today = todayKey();
+  const items = [...d.items].sort((a, b) => a.created_at - b.created_at);
+  let html = '', lastDay = '';
+  for (const it of items) { const k = dkey(it.created_at); if (k !== lastDay) { html += `<div class="daymark">${dlabel(it.created_at)}</div>`; lastDay = k; } html += rowHtml(it, d, S.printItem === it); }
+  const doneToday = items.some((i) => i.kind === 'none' && i.author_id === store.me.uid && dkey(i.created_at) === today) || items.some((i) => i.author_id === store.me.uid && i.kind !== 'none' && dkey(i.created_at) === today);
+  const zero = doneToday ? '' : `<button class="zero-line" id="zero">오늘 무지출</button>`;
+  view().innerHTML = `<section class="screen">${headHtml('money')}
+    <div class="total">${S.news?.length ? `<div class="news">${newsLine()}</div>` : ''}<div class="big-n">${bigNumber(d, st)}</div>
+    <div class="saved">${st.m + 1}월 누적${hide ? ' · 동전' : ''} · 아낀 돈 <b>${hide ? Math.round(st.saved / 4500) + '개' : won(st.saved) + '원'}</b></div></div>
+    <div class="paperwrap"><div class="paper" id="paper"><div class="tear"></div>${html || '<div class="empty-msg">아직 영수증이 비었어요</div>'}${zero}<div class="end"></div></div></div>
+    <div class="bottom"><button class="big" id="add">+ 방금 쓴 것 찍기</button></div></section>`;
+  bindHead();
+  const paper = $('#paper'); paper.scrollTop = paper.scrollHeight;
+  $('#add').onclick = () => go('#/add');
+  const z = $('#zero'); if (z) z.onclick = () => zeroSpend();
+  paper.querySelectorAll('.row').forEach((r) => { r.onclick = () => detailSheet(r.dataset.id); });
+  if (S.printItem) printFeel(S.printItem, hide);
+}
+function printFeel(it, hide) {
+  S.printItem = null;
+  haptic([12, 60, 12]);
+  setTimeout(() => banner(it.kind === 'none' ? '영수증에 찍혔어요 · 무지출 0원' : `영수증에 찍혔어요 · ${hide ? it.amount + '개' : won(it.amount) + '원'}`), reduceMotion() ? 0 : 280);
+}
+async function zeroSpend() {
+  try {
+    const d = D(); const it = await store.addItem(S.code, { name: '오늘 무지출', amount: 0, kind: 'none' });
+    S.printItem = d.items[d.items.length - 1]; drawHome();
+  } catch (e) { toast('찍지 못했어요. 다시 해 주세요'); drawHome(); }
+}
+
+const KINDS = { item: ['ㅇㅈ', '미쳤냐'], cart: ['사라', '참아'], time: ['미쳤냐'] };
+export function stampSheet(type, target, head, photo) {
+  const d = D(); const kinds = target.kind === 'none' ? ['ㅇㅈ'] : KINDS[type];
+  const redraw = (box, close) => {
+    const mine = d.stamps.find((s) => s.target_id === target.id && s.author_id === store.me.uid);
+    const all = store.stampsOf(d, target.id).filter((s) => s.line).sort((a, b) => b.created_at - a.created_at);
+    box.innerHTML = `<div class="grab"></div>${photo ? `<div class="photo" style="background-image:url('${photo.replace(/'/g, '%27')}')"></div>` : ''}<h2>${head}</h2>
+      <div class="stampbtns">${kinds.map((k) => `<button data-k="${k}" class="${mine?.kind === k ? 'on' : ''}">${k}</button>`).join('')}</div>
+      <div class="field"><input id="sline" maxlength="40" placeholder="한마디" value="${esc(mine?.line || '')}"><button class="send" id="ssend">남기기</button></div>
+      <div class="cmts">${all.map((s) => `<p><b>${esc(s.nick)}</b><span>${esc(s.line)}</span></p>`).join('')}</div>`;
+    box.querySelectorAll('.stampbtns button').forEach((b) => { b.onclick = async () => { haptic(20); try { await store.putStamp(S.code, type, target.id, b.dataset.k, $('#sline', box).value); } catch { toast('도장을 찍지 못했어요'); } S.popIds.add(target.id); redraw(box, close); }; });
+    $('#ssend', box).onclick = async () => {
+      const line = $('#sline', box).value.trim(); const k = mine?.kind || kinds[kinds.length - 1];
+      try { await store.putStamp(S.code, type, target.id, k, line); } catch { toast('남기지 못했어요'); } redraw(box, close);
+    };
+  };
+  sheet('', (box, close) => { redraw(box, close); box.addEventListener('click', () => {}); });
+  const root = $('#sheet-root'); const scrim = $('.scrim', root); const old = scrim.onclick; scrim.onclick = () => { old(); render(); };
+}
+function detailSheet(id) {
+  const d = D(); const it = d.items.find((i) => i.id === id); if (!it) return;
+  const head = `<span>${esc(it.name)}</span><span class="mono">${amountText(it, d.room.hide_amount)}${it.kind === 'none' || d.room.hide_amount ? '' : '원'}</span>`;
+  stampSheet('item', it, head, it.photo);
+}
+
+export function settingsSheet() {
+  const d = D(), r = d.room, owner = r.owner_id === store.me.uid;   // 방 이름·스위치는 방장만
+  sheet(`<h2>${esc(r.name)}</h2>
+    ${owner ? `<div class="field"><input id="rn" maxlength="14" value="${esc(r.name)}" aria-label="방 이름"><button class="send" id="rns">바꾸기</button></div>` : ''}
+    <div class="field"><input id="nn" maxlength="10" value="${esc(store.me.nick)}" aria-label="내 별명"><button class="send" id="nns">내 별명</button></div>
+    ${owner ? `<div class="setrow"><span>시연용으로 시간 탕진 지금 열기</span><button class="switch ${r.show_time ? 'on' : ''}" id="sw" aria-label="시간 탕진 열기"></button></div>` : ''}
+    <div class="setrow"><span>초대 링크 복사</span><button class="link" id="inv">복사</button></div>
+    ${S.code === 'DEMO' ? '<div class="setrow"><span>시연 방 처음으로 되돌리기</span><button class="link" id="rst">되돌리기</button></div>' : ''}
+    <div class="setrow"><span>다른 방 만들기</span><button class="link" id="newroom">만들기</button></div>`, (box, close) => {
+    if (owner) $('#rns', box).onclick = async () => { const v = $('#rn', box).value.trim(); if (!v) return; try { await store.updateRoom(S.code, { name: v }); } catch { toast('바꾸지 못했어요'); } close(); drawHome(); };
+    $('#nns', box).onclick = () => { store.setNick($('#nn', box).value); toast('별명을 바꿨어요'); };
+    if (owner) $('#sw', box).onclick = async () => { try { await store.updateRoom(S.code, { show_time: !r.show_time }); } catch { toast('바꾸지 못했어요'); } close(); drawHome(); };
+    $('#inv', box).onclick = () => { close(); copyInvite(); };
+    $('#newroom', box).onclick = () => { close(); go('#/start?new=1'); };
+    const rst = $('#rst', box); if (rst) rst.onclick = () => { store.resetLocal('DEMO'); S.news = null; close(); go('#/'); location.reload(); };
+  });
+}
