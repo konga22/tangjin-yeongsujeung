@@ -40,8 +40,7 @@ export async function drawCard(cv, d) {
   const C = W / 2; g.textBaseline = 'alphabetic';
   const T = (s, x, y, font, color, align = 'left') => { g.font = font; g.fillStyle = color; g.textAlign = align; g.fillText(s, x, y); };
   T('탕진영수증', C, 370, `800 76px ${SANS}`, INK, 'center');
-  await new Promise((ok) => { const im = new Image(); im.onload = () => { const o = document.createElement('canvas'); o.width = o.height = 256; const og = o.getContext('2d'); og.drawImage(im, 0, 0, 256, 256); og.globalCompositeOperation = 'destination-in'; const gr = og.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0.72, '#000'); gr.addColorStop(1, 'rgba(0,0,0,0)'); og.fillStyle = gr; og.fillRect(0, 0, 256, 256);   // 가장자리를 종이색에 녹임
-      g.save(); g.globalCompositeOperation = 'multiply'; g.translate(PX + PW - 120, 390); g.rotate(-12 * Math.PI / 180); g.drawImage(o, -95, -95, 190, 190); g.restore(); ok(); }; im.onerror = ok; im.src = 'img/coin-stamp.webp'; });   // 우측 위 동전 도장(없으면 건너뜀)
+  await new Promise((ok) => { const im = new Image(); im.onload = () => { g.save(); g.translate(PX + PW - 125, 385); g.rotate(10 * Math.PI / 180); g.drawImage(im, -105, -105, 210, 210); g.restore(); ok(); }; im.onerror = ok; im.src = 'img/result_bought.webp'; });   // 우측 위 스티커(곰고양이, 없으면 건너뜀)
   T(c.title, C, 424, `600 34px ${SANS}`, SUB, 'center');
   T(c.ym, C, 470, `500 30px ${MONO}`, SUB, 'center');
   dash(g, 505);

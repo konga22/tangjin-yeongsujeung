@@ -49,7 +49,7 @@ export async function inviteRoute(m, q) {
   }; });
 }
 function joined(code, type, target, kind) {
-  view().innerHTML = `<section class="screen joined"><div class="bigstamp">${esc(kind)}</div><h1>방에 들어왔어요</h1>
+  view().innerHTML = `<section class="screen joined"><div class="bigstamp" data-k="${esc(kind)}">${esc(kind)}</div><h1>방에 들어왔어요</h1>
     <input class="inp" id="nn" maxlength="10" value="${esc(store.me.nick)}" aria-label="내 별명">
     <button class="big" id="mine">내 것도 하나 찍기</button><button class="link" id="home">방 구경하기</button></section>`;
   const save = async () => { const v = $('#nn').value.trim(); if (v && v !== store.me.nick) { store.setNick(v); try { await store.putStamp(code, type, target.id, kind, ''); } catch {} } };

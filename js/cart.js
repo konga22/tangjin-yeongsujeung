@@ -17,11 +17,20 @@ export async function cartRoute() {
 }
 export function drawCart() {
   const d = D(), carts = [...d.carts].sort((a, b) => b.created_at - a.created_at);
-  view().innerHTML = `<section class="screen">${headHtml('cart')}
-    <form class="paste" id="pf"><input class="inp" id="pu" inputmode="url" autocomplete="off" placeholder="사고 싶은 상품 주소 붙여넣기"><button class="go" id="pg" type="submit">${loadingUrl ? '<span class="spin" style="border-color:rgba(255,255,255,.4);border-top-color:#fff"></span>' : '올리기'}</button></form>
+  const keep = $('#cl')?.scrollTop || 0, n = carts.length;
+  const hint = n > 1 && !localStorage.getItem('tj:v1:swiped');
+  const uploadSlide = `<section class="ccard upload" id="up">
+    ${n ? '' : '<img class="empty-art" src="img/empty_cart.webp" alt="" loading="lazy" onerror="this.remove()"><p class="sub">살까 말까 고민인 것을 올려 보세요</p>'}
     ${pending ? fallbackHtml() : ''}
-    <div class="cartlist" id="cl">${carts.map((c) => cardHtml(c, d)).join('') || '<div class="empty-msg"><img class="empty-art" src="img/empty-cart.webp" alt="" loading="lazy" onerror="this.remove()">살까 말까 고민인 것을 올려 보세요</div>'}</div></section>`;
+    <form class="paste" id="pf"><input class="inp" id="pu" inputmode="url" autocomplete="off" placeholder="사고 싶은 상품 주소 붙여넣기"><button class="go" id="pg" type="submit">${loadingUrl ? '<span class="spin" style="border-color:rgba(255,255,255,.4);border-top-color:#fff"></span>' : '올리기'}</button></form></section>`;
+  view().innerHTML = `<section class="screen">${headHtml('cart')}
+    <div class="cartlist" id="cl">${carts.map((c, i) => cardHtml(c, d, i + 1, n, hint && i === 0)).join('')}${uploadSlide}</div></section>`;
   bindHead(); bindCart();
+  S.popIds = new Set();
+  const cl = $('#cl');
+  cl.style.scrollBehavior = 'auto';
+  cl.scrollTop = (pending || loadingUrl) ? cl.scrollHeight : n ? keep : 0;   // 올리는 중이면 올리기 장으로, 아니면 보던 장 그대로
+  if (hint) cl.addEventListener('scroll', () => { if (cl.scrollTop > 40) localStorage.setItem('tj:v1:swiped', '1'); }, { once: true });
 }
 function fallbackHtml() {
   return `<div class="fallback"><p class="sub">${pending.msg || '상품 정보를 못 읽었어요. 캡처로 올려 주세요.'}</p>
@@ -29,11 +38,11 @@ function fallbackHtml() {
     <div class="fieldline"><input id="fbt" placeholder="상품 이름" maxlength="40" value="${esc(pending.title || '')}"></div>
     <div class="fieldline"><input id="fbp" inputmode="numeric" placeholder="가격" value="${pending.price || ''}"><button id="fbok">올리기</button></div></div>`;
 }
-function cardHtml(c, d) {
+function cardHtml(c, d, no, total, hint) {
   const st = store.stampsOf(d, c.id), mine = st.find((s) => s.author_id === store.me.uid);
   const cm = st.filter((s) => s.line).sort((a, b) => b.created_at - a.created_at).slice(0, 2);
   const cnt = (k) => st.filter((s) => s.kind === k).length;
-  return `<article class="ccard" data-id="${esc(c.id)}"><a class="img" href="${esc(c.url || '#')}" target="_blank" rel="noopener" style="${c.image ? `background-image:url('${c.image.replace(/'/g, '%27')}')` : ''}">${statusTag[c.status] ? `<span class="tag">${statusTag[c.status]}</span>` : ''}</a>
+  return `<article class="ccard" data-id="${esc(c.id)}"><a class="img" href="${esc(c.url || '#')}" target="_blank" rel="noopener" style="${c.image ? `background-image:url('${c.image.replace(/'/g, '%27')}')` : ''}">${statusTag[c.status] ? `<span class="tag" data-k="${statusTag[c.status]}">${statusTag[c.status]}</span>` : ''}<span class="no">${no} / ${total}</span><span class="pile">${st.map((x) => `<span class="stp lg ${S.popIds.has(c.id) && x.author_id === store.me.uid ? 'pop' : ''}" data-k="${esc(x.kind)}">${esc(x.kind)}</span>`).join('')}</span>${hint ? '<span class="swipe">위로 밀어서 다음 상품</span>' : ''}</a>
     <div class="ti">${esc(c.title || c.url)}</div><div class="pr">${c.price ? won(c.price) + '원' : '가격 모름'}</div><div class="who">${esc(c.nick)} · ${ago(c.created_at)}</div>
     <div class="two"><button data-k="사라" class="${mine?.kind === '사라' ? 'on' : ''}">사라${cnt('사라') ? ' ' + cnt('사라') : ''}</button><button data-k="참아" class="${mine?.kind === '참아' ? 'on' : ''}">참아${cnt('참아') ? ' ' + cnt('참아') : ''}</button></div>
     <div class="cm2">${cm.map((s) => `<span><b>${esc(s.nick)}</b> ${esc(s.line)}</span>`).join('')}</div>
@@ -47,7 +56,7 @@ function bindCart() {
     $('#fbimg').onclick = async () => { const f = await pickFile(); if (!f) return; try { pending.image = await shrink(f, 1080, 0.8); pending.title = $('#fbt').value; pending.price = $('#fbp').value; drawCart(); } catch { toast('사진을 열 수 없어요'); } };
     $('#fbok').onclick = async () => { const title = $('#fbt').value.trim(); if (!title) return toast('상품 이름을 적어 주세요'); const p = pending; pending = null; await saveCart({ url: p.url, title, price: +($('#fbp')?.value || p.price || 0) || 0, image: p.image }); };
   }
-  document.querySelectorAll('.ccard').forEach((el) => {
+  document.querySelectorAll('.ccard[data-id]').forEach((el) => {
     const id = el.dataset.id, c = d.carts.find((x) => x.id === id);
     el.querySelectorAll('.two button').forEach((b) => { b.onclick = async () => { haptic(20); const line = $('[data-line]', el).value; try { await store.putStamp(S.code, 'cart', id, b.dataset.k, line); } catch { toast('도장을 찍지 못했어요'); } S.popIds.add(id); drawCart(); }; });
     $('[data-send]', el).onclick = async () => { const line = $('[data-line]', el).value.trim(); if (!line) return; const mine = d.stamps.find((s) => s.target_id === id && s.author_id === store.me.uid); if (!mine) return toast('먼저 사라·참아 도장을 찍어 주세요'); try { await store.putStamp(S.code, 'cart', id, mine.kind, line); } catch { toast('남기지 못했어요'); } drawCart(); };
@@ -72,10 +81,10 @@ async function addByUrl(raw) {
     const o = await R.fetchOg(u);
     loadingUrl = false;
     if (JUNK.test(o.title || '')) o.title = o.image = null;   // 상품이 아니라 첫 화면·오류 문구가 온 경우
-    if (!o.title) { pending = { url: u, title: '', price: '', image: null, msg: `${hostOf(u)}에서는 상품 정보를 못 읽었어요. 상품 화면을 캡처해 올려 주세요.` }; return drawCart(); }
+    if (!o.title) { pending = { url: u, title: '', price: '', image: null, msg: `${hostOf(u)} 쪽은 상품 정보를 못 읽었어요. 상품 화면을 캡처해 올려 주세요.` }; return drawCart(); }
     if (!(+o.price > 0)) { pending = { url: u, title: o.title, price: '', image: o.image || null, msg: '가격은 못 읽었어요. 가격만 적어 주세요.' }; return drawCart(); }   // 가격이 비면 손으로 입력
     await saveCart({ url: u, title: o.title, price: +o.price, image: o.image || null });
-  } catch (e) { loadingUrl = false; pending = { url: u, title: '', price: '', image: null, msg: e.message === 'no og' ? '이 방에서는 주소로 상품을 못 읽어요. 캡처로 올려 주세요.' : `${hostOf(u)}는 상품 읽기가 막혀 있어요. 상품 화면을 캡처해 올려 주세요.` }; drawCart(); }
+  } catch (e) { loadingUrl = false; pending = { url: u, title: '', price: '', image: null, msg: e.message === 'no og' ? '이 방에서는 주소로 상품을 못 읽어요. 캡처로 올려 주세요.' : `${hostOf(u)} 쪽은 상품 읽기가 막혀 있어요. 상품 화면을 캡처해 올려 주세요.` }; drawCart(); }
 }
 async function saveCart(c) {
   try { await store.addCart(S.code, c); haptic([12]); } catch { toast('올리지 못했어요. 다시 해 주세요'); }
@@ -92,7 +101,7 @@ export function drawTime() {
   const d = D(), list = [...d.times].sort((a, b) => b.created_at - a.created_at);
   view().innerHTML = `<section class="screen">${headHtml('time')}
     <div class="paste"><button class="big" id="tup" style="height:48px;font-size:15px">스크린타임 캡처 올리기</button></div>
-    <div class="cartlist">${list.map((t) => { const st = store.stampsOf(d, t.id), cm = st.filter((s) => s.line).sort((a, b) => b.created_at - a.created_at)[0]; return `<article class="tcard" data-id="${esc(t.id)}"><div class="shot" style="background-image:url('${t.image.replace(/'/g, '%27')}')"></div><div class="who">${esc(t.date)} · ${esc(t.nick)}</div><div class="who" style="color:var(--ink)">${st.length ? `<span class="stp">미쳤냐${st.length > 1 ? `<i>${st.length}</i>` : ''}</span> ` : ''}${cm ? esc(cm.nick) + ' · ' + esc(cm.line) : ''}</div></article>`; }).join('') || '<div class="empty-msg">오늘 밤 스크린타임을 올려 보세요</div>'}</div></section>`;
+    <div class="cartlist">${list.map((t) => { const st = store.stampsOf(d, t.id), cm = st.filter((s) => s.line).sort((a, b) => b.created_at - a.created_at)[0]; return `<article class="tcard" data-id="${esc(t.id)}"><div class="shot" style="background-image:url('${t.image.replace(/'/g, '%27')}')"></div><div class="who">${esc(t.date)} · ${esc(t.nick)}</div><div class="who" style="color:var(--ink)">${st.length ? `<span class="stp" data-k="미쳤냐">미쳤냐${st.length > 1 ? `<i>${st.length}</i>` : ''}</span> ` : ''}${cm ? esc(cm.nick) + ' · ' + esc(cm.line) : ''}</div></article>`; }).join('') || '<div class="empty-msg">오늘 밤 스크린타임을 올려 보세요</div>'}</div></section>`;
   bindHead();
   $('#tup').onclick = () => go('#/time/new');
   document.querySelectorAll('.tcard').forEach((el) => { el.onclick = () => { const t = D().times.find((x) => x.id === el.dataset.id); stampSheet('time', t, `<span>${esc(t.nick)}의 하루</span><span class="sub">${esc(t.date)}</span>`, null); }; });

@@ -15,3 +15,5 @@
   --t-title: 21px; --t-body: 15px; --t-sub: 12.5px; --t-big: 44px;
   --ease: cubic-bezier(.22, 1, .36, 1);
 }
+/* 스티커 팔레트: 화면(UI)의 포인트는 빨강 하나, 스티커 안에서만 노랑·크림을 더 쓴다 */
+:root { --yellow: #F5B82E; --cream: #FFF8E7; --sticker-font: 'Jua', var(--font); }
