@@ -1,3 +1,4 @@
+import { maybeTour, showTour } from './tutorial.js';
 import * as store from './store.js';
 import { S, go, render, view, D, headHtml, bindHead, copyInvite, loading } from './app.js';
 import { $, esc, won, dlabel, dkey, todayKey, ago, sheet, toast, banner, haptic, reduceMotion, closeSheet } from './ui.js';
@@ -41,7 +42,7 @@ export async function homeRoute() {
   if (!S.code) return go('#/start');
   if (!store.data(S.code)) { loading(); const d = await store.load(S.code); if (!d) { store.setCurrent(null); S.code = null; return go('#/start'); } }
   if (S.news === null) computeNews(D());
-  drawHome();
+  drawHome(); maybeTour();
 }
 export function drawHome() {
   const d = D(), st = store.stats(d), hide = d.room.hide_amount, today = todayKey();
@@ -108,11 +109,13 @@ export function settingsSheet() {
     ${owner ? `<div class="setrow"><span>시연용으로 시간 탕진 지금 열기</span><button class="switch ${r.show_time ? 'on' : ''}" id="sw" aria-label="시간 탕진 열기"></button></div>` : ''}
     <div class="setrow"><span>초대 링크 복사</span><button class="link" id="inv">복사</button></div>
     ${S.code === 'DEMO' ? '<div class="setrow"><span>시연 방 처음으로 되돌리기</span><button class="link" id="rst">되돌리기</button></div>' : ''}
+    <div class="setrow"><span>사용법 다시 보기</span><button class="link" id="howto">보기</button></div>
     <div class="setrow"><span>다른 방 만들기</span><button class="link" id="newroom">만들기</button></div>`, (box, close) => {
     if (owner) $('#rns', box).onclick = async () => { const v = $('#rn', box).value.trim(); if (!v) return; try { await store.updateRoom(S.code, { name: v }); } catch { toast('바꾸지 못했어요'); } close(); drawHome(); };
     $('#nns', box).onclick = () => { store.setNick($('#nn', box).value); toast('별명을 바꿨어요'); };
     if (owner) $('#sw', box).onclick = async () => { try { await store.updateRoom(S.code, { show_time: !r.show_time }); } catch { toast('바꾸지 못했어요'); } close(); drawHome(); };
     $('#inv', box).onclick = () => { close(); copyInvite(); };
+    $('#howto', box).onclick = () => { close(); showTour(); };
     $('#newroom', box).onclick = () => { close(); go('#/start?new=1'); };
     const rst = $('#rst', box); if (rst) rst.onclick = () => { store.resetLocal('DEMO'); S.news = null; close(); go('#/'); location.reload(); };
   });
