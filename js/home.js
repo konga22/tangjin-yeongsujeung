@@ -22,6 +22,7 @@ export function rowHtml(it, d, print) {
   const cm = withLine ? `<span class="cm">${esc(withLine.nick)} · ${esc(withLine.line)}</span>` : `<span class="cm">${esc(it.nick)} · ${ago(it.created_at)}</span>`;
   return `<button class="row ${it.kind === 'none' ? 'zero' : ''} ${print ? 'printing' : ''}" data-id="${esc(it.id)}">${th}<div class="nm">${esc(it.name)}</div><div class="am">${amountSpans(it, hide, print)}</div><div class="meta">${stampChips(st, store.me.uid, pop)}${cm}</div></button>`;
 }
+const ratio = (st) => (st.total + st.saved > 0 ? st.total / (st.total + st.saved) : 0);   // 탕진 비중: 쓴 돈 ÷ (쓴 돈 + 아낀 돈)
 function bigNumber(d, st) {
   const hide = d.room.hide_amount;
   return hide ? `<u>${st.total}</u><small>개</small>` : `<u>${won(st.total)}</u><small>원</small>`;
@@ -53,10 +54,11 @@ export function drawHome() {
   const zero = doneToday ? '' : `<button class="zero-line" id="zero">오늘 무지출</button>`;
   view().innerHTML = `<section class="screen">${headHtml('money')}
     <div class="total">${S.news?.length ? `<div class="news">${newsLine()}</div>` : ''}<div class="big-n">${bigNumber(d, st)}</div>
-    <div class="saved">${st.m + 1}월 누적${hide ? ' · 동전' : ''} · 아낀 돈 <b>${hide ? Math.round(st.saved / 4500) + '개' : won(st.saved) + '원'}</b></div></div>
+    <div class="lcd"><i class="led ${ratio(st) >= .8 ? 'hot' : ''}"></i><span>${st.m + 1}월 집계 · ${d.items.filter((i) => i.kind !== 'none').length}건${hide ? ' · 동전' : ''}</span><b>아낀 돈 +${hide ? Math.round(st.saved / 4500) + '개' : won(st.saved) + '원'}</b></div>
+    <div class="seg" role="img" aria-label="탕진 비중 ${Math.round(ratio(st) * 100)}%">${Array.from({ length: 20 }, (_, i) => `<i class="${i < Math.round(ratio(st) * 20) ? (ratio(st) >= .8 ? 'hot' : 'on') : ''}"></i>`).join('')}</div></div>
     <div class="paperwrap"><div class="paper" id="paper"><div class="tear"></div>${zero}${html || '<div class="empty-msg"><div class="zerotxt">₩0</div><p>오늘 첫 커피부터 찍어 볼까요?</p></div>'}<div class="end"></div></div><button class="cutbar" id="cut"><span>이달 영수증 뽑기</span></button></div>
     <div class="bottom"><button class="big" id="add">+ 방금 쓴 것 찍기</button></div></section>`;
-  bindHead();
+  bindHead(); countUp(st, hide);
   const paper = $('#paper'); paper.scrollTop = 0;
   $('#add').onclick = () => go('#/add');
   $('#cut').onclick = () => go('#/card');
@@ -86,7 +88,7 @@ export function stampSheet(type, target, head, photo) {
       <div class="stampbtns">${kinds.map((k) => `<button data-k="${k}" class="${mine?.kind === k ? 'on' : ''}">${k}</button>`).join('')}</div>
       <div class="field"><input id="sline" maxlength="40" placeholder="한마디" value="${esc(mine?.line || '')}"><button class="send" id="ssend">남기기</button></div>
       <div class="cmts">${all.map((s) => `<p><b>${esc(s.nick)}</b><span>${esc(s.line)}</span></p>`).join('')}</div>`;
-    box.querySelectorAll('.stampbtns button').forEach((b) => { b.onclick = async () => { haptic(20); try { await store.putStamp(S.code, type, target.id, b.dataset.k, $('#sline', box).value); } catch { toast('도장을 찍지 못했어요'); } S.popIds.add(target.id); redraw(box, close); }; });
+    box.querySelectorAll('.stampbtns button').forEach((b) => { b.onclick = async () => { haptic([10, 22, 26]); try { await store.putStamp(S.code, type, target.id, b.dataset.k, $('#sline', box).value); } catch { toast('도장을 찍지 못했어요'); } S.popIds.add(target.id); redraw(box, close); }; });
     $('#ssend', box).onclick = async () => {
       const line = $('#sline', box).value.trim(); const k = mine?.kind || kinds[kinds.length - 1];
       try { await store.putStamp(S.code, type, target.id, k, line); } catch { toast('남기지 못했어요'); } redraw(box, close);
@@ -119,4 +121,14 @@ export function settingsSheet() {
     $('#newroom', box).onclick = () => { close(); go('#/start?new=1'); };
     const rst = $('#rst', box); if (rst) rst.onclick = () => { store.resetLocal('DEMO'); S.news = null; close(); go('#/'); location.reload(); };
   });
+}
+
+// 합계 숫자가 바뀌면 0.38초 동안 굴러 올라간다(금액 체감). 같은 값이면 안 굴린다.
+function countUp(st, hide) {
+  const u = document.querySelector('.big-n u'); if (!u) return;
+  const to = st.total, from = S.shownTotal ?? 0; S.shownTotal = to;
+  if (reduceMotion() || from === to) return;
+  const t0 = performance.now(), dur = 380, fmt = (n) => (hide ? String(n) : won(n));
+  const step = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); u.textContent = fmt(Math.round(from + (to - from) * e)); if (k < 1 && u.isConnected) requestAnimationFrame(step); else if (u.isConnected) u.textContent = fmt(to); };
+  requestAnimationFrame(step);
 }

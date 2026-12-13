@@ -58,7 +58,7 @@ function bindCart() {
   }
   document.querySelectorAll('.ccard[data-id]').forEach((el) => {
     const id = el.dataset.id, c = d.carts.find((x) => x.id === id);
-    el.querySelectorAll('.two button').forEach((b) => { b.onclick = async () => { haptic(20); const line = $('[data-line]', el).value; try { await store.putStamp(S.code, 'cart', id, b.dataset.k, line); } catch { toast('도장을 찍지 못했어요'); } S.popIds.add(id); drawCart(); }; });
+    el.querySelectorAll('.two button').forEach((b) => { b.onclick = async () => { haptic([10, 22, 26]); const line = $('[data-line]', el).value; try { await store.putStamp(S.code, 'cart', id, b.dataset.k, line); } catch { toast('도장을 찍지 못했어요'); } S.popIds.add(id); drawCart(); }; });
     $('[data-send]', el).onclick = async () => { const line = $('[data-line]', el).value.trim(); if (!line) return; const mine = d.stamps.find((s) => s.target_id === id && s.author_id === store.me.uid); if (!mine) return toast('먼저 사라·참아 도장을 찍어 주세요'); try { await store.putStamp(S.code, 'cart', id, mine.kind, line); } catch { toast('남기지 못했어요'); } drawCart(); };
     el.querySelectorAll('[data-d]').forEach((b) => { b.onclick = async () => decide(c, b.dataset.d); });
   });

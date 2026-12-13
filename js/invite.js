@@ -43,7 +43,7 @@ export async function inviteRoute(m, q) {
     <div class="ask">${esc(target.nick)}님이 도장을 기다려요</div>
     <div class="two">${kinds.map((k) => `<button data-k="${k}">${k}</button>`).join('')}</div></section>`;
   document.querySelectorAll('.two button').forEach((b) => { b.onclick = async () => {
-    document.querySelectorAll('.two button').forEach((x) => (x.disabled = true)); haptic(20);
+    document.querySelectorAll('.two button').forEach((x) => (x.disabled = true)); haptic([10, 22, 26]);
     const kind = b.dataset.k; await store.joinRoom(code); S.code = code; S.news = null;
     try { await store.putStamp(code, type, target.id, kind, ''); } catch { toast('도장을 찍지 못했어요'); }
     joined(code, type, target, kind);

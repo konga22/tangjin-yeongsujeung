@@ -19,7 +19,7 @@ export function cardData(d) {
 }
 async function loadFonts(texts) {
   if (!document.fonts) return;
-  try { await Promise.all([`800 64px ${SANS}`, `600 36px ${SANS}`, `700 36px ${SANS}`, `700 96px ${MONO}`, `500 36px ${MONO}`].map((f) => document.fonts.load(f, texts))); await document.fonts.ready; } catch {}
+  try { await Promise.all([`800 64px ${SANS}`, `600 36px ${SANS}`, `700 36px ${SANS}`, `700 96px ${MONO}`, `700 900px ${MONO}`, `500 36px ${MONO}`].map((f) => document.fonts.load(f, texts))); await document.fonts.ready; } catch {}
 }
 function zig(g, x0, x1, y, color) {   // 지그재그 끝: 이빨 모양 세모를 아래로 붙인다
   g.fillStyle = color; g.beginPath();
@@ -33,6 +33,9 @@ export async function drawCard(cv, d) {
   await loadFonts(txt);
   cv.width = W; cv.height = H; const g = cv.getContext('2d');
   g.fillStyle = BG; g.fillRect(0, 0, W, H);
+  // 포스터: 화면 밖으로 잘리는 거대한 월 숫자를 바탕보다 한 톤만 밝게 깔고, 영수증을 -2.5° 비스듬히 띄운다
+  g.save(); g.fillStyle = '#1D2024'; g.font = `700 900px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(String(c.st.m + 1), W / 2, 760); g.restore();
+  g.save(); g.translate(W / 2, (PT + PB) / 2); g.rotate(-2.5 * Math.PI / 180); g.translate(-W / 2, -(PT + PB) / 2);
   // 종이(그림자 → 위 지그재그 → 몸통 → 아래 지그재그)
   g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 24; g.shadowOffsetY = 6; g.fillStyle = PAPER; g.fillRect(PX, PT, PW, PB - PT); g.restore();
   g.fillStyle = PAPER; g.fillRect(PX, PT, PW, PB - PT);
@@ -72,6 +75,7 @@ export async function drawCard(cv, d) {
   T('탕진영수증', PX + 50, 1520, `800 40px ${SANS}`, INK);
   const link = inviteLink(d.room.code); T(shortLabel(), PX + 50, 1562, `500 26px ${MONO}`, SUB);
   try { const q = qrcode(0, 'M'); q.addData(link); q.make(); const n = q.getModuleCount(), px = Math.floor(104 / n), off = PX + PW - 50 - px * n; g.fillStyle = INK; for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) g.fillRect(off + k * px, 1480 + r * px, px, px); } catch {}
+  g.restore();
   return c;
 }
 

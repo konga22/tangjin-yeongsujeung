@@ -136,3 +136,43 @@ html { background: #070708; }
 .cardscr .foot .alt { background: var(--ink); color: var(--on-lime); }
 .tv-card .stp[data-k] { position: absolute; right: 14px; bottom: 16px; width: auto; font-size: 15px; line-height: 28px; padding: 0 12px; }
 .screen > .paste { padding: 10px 12px 6px; }
+
+/* ===== 2차: Gemini 014 — 풀블리드 쇼츠, 단말기 LCD 헤더, 충격파 도장 ===== */
+.ccard:not(.upload) { padding: 0; position: relative; justify-content: flex-end; gap: 6px; background: var(--bg); }
+.ccard:not(.upload) .img { position: absolute; inset: 0; border-radius: 20px; flex: none; min-height: 0; z-index: 0; }
+.ccard:not(.upload)::before { content: ''; position: absolute; inset: 0; border-radius: 20px; background: linear-gradient(to bottom, rgba(13, 14, 16, 0) 48%, #0D0E10 92%); z-index: 1; pointer-events: none; }
+.ccard:not(.upload) > :not(.img) { position: relative; z-index: 2; margin-left: 14px; margin-right: 14px; }
+.ccard:not(.upload) > :last-child { margin-bottom: 14px; }
+.ccard:not(.upload) .ti { font-size: 20px; font-weight: 800; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; margin-top: auto; }
+.ccard:not(.upload) .pr { font-size: 32px; letter-spacing: -.03em; line-height: 1; }
+.ccard:not(.upload) .who { color: rgba(244, 244, 240, .7); }
+.ccard:not(.upload) .pile { top: 56px; bottom: auto; left: 14px; right: 14px; align-items: flex-start; }
+.ccard:not(.upload) .two { padding-top: 4px; }
+.ccard:not(.upload) .fieldline input { background: rgba(34, 37, 42, .9); }
+.ccard .no { background: rgba(13, 14, 16, .7); font-size: 12px; }
+
+.total { flex: 0 0 auto; min-height: 0; padding: 4px 20px 12px; }
+.total .news { order: -2; }
+.total .lcd { order: -1; display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12px; margin: 0 0 8px; }
+.lcd .led { width: 6px; height: 6px; border-radius: 50%; background: var(--lime); animation: ledblink 2.2s ease-in-out infinite; flex: none; }
+.lcd .led.hot { background: var(--accent); }
+.lcd span { flex: 1; color: var(--sub); }
+.lcd b { font-family: var(--num); font-weight: 700; font-size: 13px; color: var(--lime); }
+.seg { order: 3; display: flex; gap: 3px; height: 8px; margin-top: 12px; }
+.seg i { flex: 1; background: var(--paper); border-radius: 1px; }
+.seg i.on { background: var(--lime); } .seg i.hot { background: var(--accent); }
+.total .big-n { font-size: 58px; line-height: .96; letter-spacing: -.04em; }
+.total .big-n small { font-size: 22px; font-weight: 600; color: var(--sub); }
+@keyframes ledblink { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .lcd .led { animation: none; } }
+
+/* 도장 쾅: 오버슈트 + 외곽 충격파 */
+.stp { --r: -3deg; transform: rotate(var(--r)); }
+.stp:nth-child(2n) { --r: 2.5deg; } .stp:nth-child(3n) { --r: -4deg; } .stp:nth-child(4n+1) { --r: 3.5deg; }
+.stp.pop { animation: slam .18s cubic-bezier(.18, 1.45, .32, 1) both; }
+@keyframes slam { 0% { transform: scale(2.1) rotate(calc(var(--r) - 7deg)); opacity: 0; } 60% { transform: scale(.93) rotate(var(--r)); opacity: 1; } 100% { transform: scale(1) rotate(var(--r)); } }
+.stp.pop[data-k][data-k]::after { content: ''; position: absolute; inset: -1px; border: 1.5px solid var(--wave, var(--lime)); border-radius: 4px; animation: wave .22s ease-out .08s both; pointer-events: none; }
+@keyframes wave { 0% { transform: scale(1); opacity: .75; } 100% { transform: scale(1.55); opacity: 0; } }
+.stp[data-k="미쳤냐"], .stp[data-k="참아"], .stp[data-k="샀어요"] { --wave: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .stp.pop, .stp.pop::after { animation: none !important; } }
+.ccard:not(.upload) .xmark { left: 26%; top: 14%; width: 48%; height: 30%; }
