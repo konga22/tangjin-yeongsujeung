@@ -5,9 +5,9 @@ import { $, won, inviteLink, shortLabel, toast } from './ui.js';
 import { topKinds, classify } from './classify.js';
 
 const W = 1080, H = 1920, PX = 100, PW = 880, PT = 270, PB = 1580;   // 종이: 위 250·아래 340은 스토리 UI에 가려지므로 비운다
-const INK = '#191F28', SUB = '#6B7280', RED = '#E53935', BG = '#F2F2EE', PAPER = '#FBFBF8';
+const INK = '#191F28', SUB = '#6B7280', RED = '#FF3B1F', BG = '#0D0E10', PAPER = '#F4F4F0', LIME = '#C8FF2E';   // 다크 월렛: 검은 바탕 위에 초크 화이트 영수증 한 장
 const SANS = '"Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
-const MONO = '"IBM Plex Mono", ui-monospace, Menlo, monospace';
+const MONO = '"Space Grotesk", "Pretendard Variable", sans-serif';
 
 export function cardData(d) {
   const st = store.stats(d), hide = d.room.hide_amount;
@@ -19,7 +19,7 @@ export function cardData(d) {
 }
 async function loadFonts(texts) {
   if (!document.fonts) return;
-  try { await Promise.all([`800 64px ${SANS}`, `600 36px ${SANS}`, `700 36px ${SANS}`, `400 72px "Black Han Sans"`, `700 96px ${MONO}`, `500 36px ${MONO}`].map((f) => document.fonts.load(f, texts))); await document.fonts.ready; } catch {}
+  try { await Promise.all([`800 64px ${SANS}`, `600 36px ${SANS}`, `700 36px ${SANS}`, `700 96px ${MONO}`, `500 36px ${MONO}`].map((f) => document.fonts.load(f, texts))); await document.fonts.ready; } catch {}
 }
 function zig(g, x0, x1, y, color) {   // 지그재그 끝: 이빨 모양 세모를 아래로 붙인다
   g.fillStyle = color; g.beginPath();
@@ -34,7 +34,7 @@ export async function drawCard(cv, d) {
   cv.width = W; cv.height = H; const g = cv.getContext('2d');
   g.fillStyle = BG; g.fillRect(0, 0, W, H);
   // 종이(그림자 → 위 지그재그 → 몸통 → 아래 지그재그)
-  g.save(); g.shadowColor = 'rgba(25,31,40,.18)'; g.shadowBlur = 24; g.shadowOffsetY = 6; g.fillStyle = PAPER; g.fillRect(PX, PT, PW, PB - PT); g.restore();
+  g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 24; g.shadowOffsetY = 6; g.fillStyle = PAPER; g.fillRect(PX, PT, PW, PB - PT); g.restore();
   g.fillStyle = PAPER; g.fillRect(PX, PT, PW, PB - PT);
   zig(g, PX, PX + PW, PT, BG); zig(g, PX, PX + PW, PB, PAPER);
   const C = W / 2; g.textBaseline = 'alphabetic';
@@ -61,14 +61,11 @@ export async function drawCard(cv, d) {
     if (c.tk.rest.length) T(c.tk.rest.map((r) => `${r.kind} ${r.pct}%`).join(' · '), PX + 50, 1262, `500 32px ${SANS}`, SUB);
   }
   T(c.st.king ? `탕진왕 ${c.st.king[0]}` : '탕진왕 아직 없음', PX + 50, 1330, `700 40px ${SANS}`, INK);
+  g.font = `700 36px ${SANS}`; const sw = g.measureText(`친구 덕분에 아낀 돈 ${c.saved}`).width; g.fillStyle = LIME; g.fillRect(PX + 40, 1352, sw + 20, 46);
   T(`친구 덕분에 아낀 돈 ${c.saved}`, PX + 50, 1384, `700 36px ${SANS}`, INK);
-  // 도장: 글자와 테두리를 한 장에 그린 뒤 같은 잉크 빠짐 마스크로 한 번에 깎는다(합성 티 방지)
-  const st = document.createElement('canvas'); st.width = 420; st.height = 200; const sg = st.getContext('2d');
-  sg.translate(210, 100); sg.strokeStyle = RED; sg.fillStyle = RED; sg.lineWidth = 9; sg.beginPath(); sg.roundRect(-170, -70, 340, 140, 14); sg.stroke();
-  sg.lineWidth = 3; sg.beginPath(); sg.roundRect(-154, -54, 308, 108, 8); sg.stroke();
-  sg.font = `400 72px "Black Han Sans", ${SANS}`; sg.textAlign = 'center'; sg.textBaseline = 'middle'; sg.fillText('탕진 확정', 0, 4);
-  await new Promise((ok) => { const im = new Image(); im.onload = () => { const m = document.createElement('canvas'); m.width = 420; m.height = 200; const mg = m.getContext('2d'); mg.fillStyle = mg.createPattern(im, 'repeat'); mg.fillRect(0, 0, 420, 200); const md = mg.getImageData(0, 0, 420, 200).data, od = sg.getImageData(0, 0, 420, 200); for (let i = 3; i < od.data.length; i += 4) od.data[i] = od.data[i] * md[i] / 255; sg.setTransform(1, 0, 0, 1, 0, 0); sg.putImageData(od, 0, 0); ok(); }; im.onerror = ok; im.src = 'img/ink_mask.png'; });
-  g.save(); g.translate(790, 1240); g.rotate(-0.2); g.globalCompositeOperation = 'multiply'; g.drawImage(st, -210, -100); g.restore();
+  // 검인 도장(버밀리온, 이중선)
+  g.save(); g.translate(790, 1240); g.rotate(-0.2); g.strokeStyle = RED; g.fillStyle = RED; g.lineWidth = 8; g.beginPath(); g.roundRect(-140, -52, 280, 104, 10); g.stroke();
+  g.font = `900 58px ${SANS}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('탕진 확정', 0, 4); g.restore(); g.textBaseline = 'alphabetic';
   // 바코드 띠 + 앱 이름 + 주소 + QR
   let x = PX + 50; let sd = d.room.code.split('').reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7);
   g.fillStyle = INK; while (x < PX + PW - 50) { sd = (sd * 1103515245 + 12345) & 0x7fffffff; const w = 3 + (sd % 3) * 3; g.fillRect(x, 1420, w, 50); x += w + 3 + ((sd >> 3) % 3) * 3; }

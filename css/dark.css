@@ -1,0 +1,136 @@
+/* ===== 미드나잇 POS · 다크 월렛 (redesign 브랜치, Gemini 012) =====
+   무광 블랙 단말기. 그림자 0, 글로우·그라데이션·유리 흐림 없음. 색은 5개: 블랙·그래파이트·초크·버밀리온·라임.
+   구분은 테두리가 아니라 명도 차로. 시그널 색은 버튼·아낀 돈·반응 태그에만 점처럼. */
+:root {
+  --bg: #0D0E10; --paper: #181A1E; --surface2: #22252A; --ink: #F4F4F0; --sub: rgba(244, 244, 240, .55);
+  --accent: #FF3B1F; --on-accent: #fff; --lime: #C8FF2E; --on-lime: #0D0E10; --hl: rgba(200, 255, 46, .3);
+  --dash: rgba(244, 244, 240, .1); --soft: rgba(244, 244, 240, .07); --yellow: #C8FF2E; --cream: #22252A;
+  --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace; --num: 'Space Grotesk', 'Pretendard Variable', sans-serif;
+  --row-h: 84px; --t-big: 46px; color-scheme: dark;
+}
+html { background: #070708; }
+#phone { box-shadow: 0 0 0 10px #26282D; }
+@media (max-width: 519px) { #phone { box-shadow: none; } }
+.num, .total .big-n, .row .am, .ccard .pr, .amt, .invite .hero .info .mono, .sheet h2 .mono { font-family: var(--num); font-variant-numeric: tabular-nums; }
+.total .big-n { font-weight: 700; letter-spacing: -.03em; }
+.total .big-n u { background: none; padding-bottom: 0; }
+.total .saved b { color: var(--lime); font-family: var(--num); }
+.total .news { color: var(--ink); }
+.daymark { font-family: var(--mono); font-size: 12px; color: var(--sub); }
+.daymark::before, .daymark::after { border-top: 0; }
+.daymark::after { border-top: 1px solid var(--dash); }
+.daymark::before { display: none; }
+.row .meta, .row .nm + * { font-family: inherit; }
+.row .meta { font-family: var(--mono); font-size: 11.5px; }
+
+/* 단말기 버튼 */
+.big { border-radius: 14px; background: var(--accent); color: #fff; }
+.big[disabled] { background: var(--soft); color: var(--sub); }
+.field .send, .paste .go, .ccard .fieldline button { background: var(--ink); color: var(--on-lime); border-radius: 10px; }
+.switch { background: rgba(244, 244, 240, .18); }
+.switch.on { background: var(--lime); }
+.switch::after { background: #0D0E10; }
+.switch:not(.on)::after { background: var(--ink); }
+#banner, #toast { background: var(--ink); color: var(--on-lime); }
+.tabs .badge.on { background: var(--ink); color: var(--on-lime); }
+.tabs button.on::after { background: var(--lime); }
+.link { color: var(--sub); }
+
+/* 홈: 종이 틀을 벗고 어두운 피드로 */
+.paperwrap { padding: 0; }
+.paperwrap::before, .paper .tear { display: none; }
+.paper { background: var(--bg); box-shadow: none; border-radius: 0; padding: 0 12px; }
+.row { border-bottom: 1px solid var(--dash); grid-template-columns: 56px 1fr auto; padding: 14px 4px; }
+.row .th { width: 56px; height: 56px; border-radius: 12px; }
+.row .am { font-size: 17px; }
+.row.zero .th { border: 1px solid var(--dash); }
+.zero-line { color: var(--lime); text-decoration: none; font-weight: 700; font-size: 14px; }
+.cutbar { background: var(--paper); box-shadow: none; border-top: 0; border-radius: 12px 12px 0 0; }
+.cutbar::before, .cutbar::after { border-top: 1px solid var(--dash); }
+.bottom { background: linear-gradient(transparent, transparent); }
+
+/* 시트·입력 */
+#sheet-root .scrim { background: rgba(0, 0, 0, .6); }
+#sheet-root .sheet { background: var(--paper); }
+.field input, .field textarea, .inp, .ccard .fieldline input { background: var(--surface2); }
+.field input:focus, .inp:focus { box-shadow: inset 0 0 0 2px var(--lime); }
+.setrow { border-bottom-color: var(--dash); }
+.keys { gap: 8px; padding: 6px 20px 0; }
+.keys button { font-family: var(--num); font-weight: 500; font-size: 26px; background: var(--paper); border-radius: 14px; }
+.keys button:active { background: var(--surface2); }
+.chips button { background: var(--paper); }
+.amt { font-weight: 700; }
+.amt.empty { color: rgba(244, 244, 240, .25); }
+.photobox { background: var(--paper); border-radius: 20px; }
+.coins button { background: var(--paper); box-shadow: none; border-radius: 14px; }
+.coins button.on { box-shadow: inset 0 0 0 2px var(--lime); }
+
+/* 사말까 한 장 카드 */
+.ccard { background: var(--paper); box-shadow: none; border-radius: 20px; padding: 10px; }
+.ccard .img { border-radius: 14px; background-color: var(--surface2); }
+.ccard .ti { font-size: 18px; font-weight: 700; }
+.ccard .pr { font-size: 28px; font-weight: 700; }
+.ccard .two { border-top: 0; padding-top: 6px; gap: 10px; }
+.ccard .decide button { background: var(--surface2); border-radius: 12px; }
+.ccard .cm2 span { border-bottom-color: var(--dash); }
+.fallback, .tcard { background: var(--paper); box-shadow: none; border-radius: 20px; }
+.empty-msg, .tapeframe { color: var(--sub); }
+
+/* 반응 6종: 4px 각진 단말기 딱지 */
+:is(.stp,.tag,.stampbtns button,.ccard .two button,.invite .two button,.bigstamp) {
+  font-family: var(--font); font-weight: 900; letter-spacing: -.01em; border: 0; outline: 0; border-radius: 4px; background: var(--surface2); color: var(--ink);
+  transform: none; -webkit-mask-image: none; mask-image: none; mix-blend-mode: normal; clip-path: none; padding: 0 8px; margin: 2px 3px; line-height: 22px; font-size: 13px; text-decoration: none;
+}
+:is(.stp,.tag,.stampbtns button,.ccard .two button,.invite .two button,.bigstamp)[data-k] { -webkit-mask-image: none; mask-image: none; mix-blend-mode: normal; clip-path: none; text-decoration: none; background-image: none; }
+:is(.stp,.tag,.stampbtns button,.ccard .two button,.invite .two button,.bigstamp)[data-k="ㅇㅈ"],
+:is(.stp,.tag,.stampbtns button,.ccard .two button,.invite .two button,.bigstamp)[data-k="사라"] { background: var(--lime); color: var(--on-lime); border: 0; outline: 0; border-radius: 4px; padding: 0 8px; font-family: var(--font); font-size: 13px; line-height: 22px; }
+:is(.stp,.tag,.stampbtns button,.ccard .two button,.invite .two button,.bigstamp)[data-k="미쳤냐"],
+:is(.stp,.tag,.stampbtns button,.ccard .two button,.invite .two button,.bigstamp)[data-k="참아"] { background: var(--accent); color: #fff; border: 0; outline: 0; border-radius: 4px; padding: 0 8px; }
+:is(.stp,.tag,.stampbtns button,.ccard .two button,.invite .two button,.bigstamp)[data-k="샀어요"] { background: var(--paper); color: var(--accent); border: 1.5px solid var(--accent); outline: 0; border-radius: 4px; padding: 0 8px; }
+:is(.stp,.tag,.stampbtns button,.ccard .two button,.invite .two button,.bigstamp)[data-k="참았어요"] { background: var(--paper); color: var(--lime); border: 1.5px solid var(--lime); outline: 0; border-radius: 4px; padding: 0 8px; }
+[data-k="ㅇㅈ"]::before { content: '✓ '; } [data-k="미쳤냐"]::before { content: '! '; }
+:is(.stp,.tag,.stampbtns button,.ccard .two button,.invite .two button,.bigstamp)[data-k="사라"]::after { content: none; }
+.ccard .two button + button, .stampbtns button + button, .invite .two button + button { transform: none; }
+.stp { font-size: 13px; line-height: 22px; margin: 2px 3px; }
+.stp i { font-family: var(--num); }
+.stp.mine { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--ink); text-decoration: none; }
+.pile .stp.lg { font-size: 16px; line-height: 30px; padding: 0 12px; }
+.pile .stp.lg[data-k] { font-size: 16px; line-height: 30px; }
+.pile .stp[data-k="샀어요"], .pile .stp[data-k="참았어요"] { background: var(--paper); }
+.stampbtns button[data-k], .ccard .two button[data-k] { height: 58px; font-size: 20px; line-height: 1; border-radius: 14px; margin: 0; flex: 1; padding: 0; }
+.stampbtns button[data-k="ㅇㅈ"], .ccard .two button[data-k="사라"] { font-size: 20px; }
+.stampbtns button.on, .ccard .two button.on { transform: none; box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--ink); text-decoration: none; }
+.invite .two button[data-k], .invite .two button[data-k="ㅇㅈ"] { height: 64px; font-size: 22px; border-radius: 14px; margin: 0; padding: 0; line-height: 1; }
+.invite .two { gap: 10px; }
+.invite .hero { background: var(--paper); box-shadow: none; border-radius: 20px; }
+.invite .hero .photo { border-radius: 14px; }
+.invite .hero .info { border-bottom-color: var(--dash); }
+.ccard .tag[data-k] { top: 14px; left: 14px; margin: 0; font-size: 13px; padding: 0 8px; line-height: 24px; }
+.screen.joined .bigstamp, .screen.joined .bigstamp[data-k] { font-size: 56px; line-height: 64px; padding: 6px 28px; border-radius: 8px; margin: 0; }
+.screen.joined .bigstamp[data-k="ㅇㅈ"] { font-size: 56px; }
+.screen.joined .bigstamp[data-k="미쳤냐"], .screen.joined .bigstamp[data-k="참아"], .screen.joined .bigstamp[data-k="샀어요"] { padding: 6px 28px; outline: 0; }
+.bigstamp::after { font-family: var(--mono); font-weight: 500; font-size: 13px; letter-spacing: .02em; opacity: .75; }
+.xmark path { stroke: var(--accent); }
+/* 승인 틱: 0.18초 탄성 스냅 */
+.stp.pop, .bigstamp { animation: tick .18s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes tick { 0% { transform: scale(1.35); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .stp.pop, .bigstamp { animation: none !important; } }
+
+/* 빈 화면: 타이포만 */
+.zerotxt { font-family: var(--num); font-weight: 700; font-size: 64px; letter-spacing: -.03em; color: var(--lime); line-height: 1; }
+.empty-msg p { margin-top: 10px; color: var(--sub); font-size: 15px; }
+.viewfinder { position: relative; margin: 36px auto 14px; width: 78%; height: 120px; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 14px; color: var(--sub); text-align: center; padding: 0 22px; }
+.viewfinder i { position: absolute; width: 18px; height: 18px; border: 2px solid var(--lime); }
+.viewfinder i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; } .viewfinder i:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; }
+.viewfinder i:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; } .viewfinder i:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; }
+
+/* 튜토리얼 */
+.tv { background: var(--paper); box-shadow: none; border-radius: 20px; }
+.tv .r { border-bottom: 1px solid var(--dash); }
+.tv .r b { font-family: var(--num); }
+.tv .r.hl b { background: none; color: var(--lime); }
+#tour .dots i.on { background: var(--lime); }
+#tour .skip { color: var(--sub); }
+.cardscr #cardcv { box-shadow: none; background: var(--bg); }
+.stage-list { color: var(--sub); }
+.cardscr .foot .alt { background: var(--ink); color: var(--on-lime); }

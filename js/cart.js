@@ -20,7 +20,7 @@ export function drawCart() {
   const keep = $('#cl')?.scrollTop || 0, n = carts.length;
   const hint = n > 1 && !localStorage.getItem('tj:v1:swiped');
   const uploadSlide = `<section class="ccard upload" id="up">
-    ${n ? '' : '<div class="tapeframe"><i class="tape a"></i><i class="tape b"></i><span class="pen">살까 말까 링크 여기 붙여</span></div><p class="sub">살까 말까 고민인 것을 올려 보세요</p>'}
+    ${n ? '' : '<div class="viewfinder"><i></i><i></i><i></i><i></i>결제 직전 링크 붙여넣기</div><p class="sub">살까 말까 고민인 것을 올려 보세요</p>'}
     ${pending ? fallbackHtml() : ''}
     <form class="paste" id="pf"><input class="inp" id="pu" inputmode="url" autocomplete="off" placeholder="사고 싶은 상품 주소 붙여넣기"><button class="go" id="pg" type="submit">${loadingUrl ? '<span class="spin" style="border-color:rgba(255,255,255,.4);border-top-color:#fff"></span>' : '올리기'}</button></form></section>`;
   view().innerHTML = `<section class="screen">${headHtml('cart')}
