@@ -5,10 +5,11 @@ import { addStep1, addStep2, resetAdd } from './add.js';
 import { cartRoute, timeRoute, timeNewRoute, drawCart, drawTime } from './cart.js';
 import { startRoute, inviteRoute } from './invite.js';
 import { cardRoute } from './card.js';
+import { stageRoute } from './stage.js';
 
 const need = (fn) => async (...a) => { if (!S.code) return go('#/start'); if (!store.data(S.code)) { try { await store.load(S.code); } catch { return go('#/'); } } return fn(...a); };
 routes.push([/^\/r\/([A-Za-z0-9]+)$/, inviteRoute], [/^\/start$/, startRoute], [/^\/add$/, need(addStep1)], [/^\/add\/2$/, need(addStep2)],
-  [/^\/cart$/, cartRoute], [/^\/time$/, timeRoute], [/^\/time\/new$/, need(timeNewRoute)], [/^\/card$/, cardRoute], [/^\/$/, homeRoute]);
+  [/^\/cart$/, cartRoute], [/^\/time$/, timeRoute], [/^\/time\/new$/, need(timeNewRoute)], [/^\/card$/, cardRoute], [/^\/stage$/, stageRoute], [/^\/$/, homeRoute]);
 
 (async () => {
   await store.initStore();
