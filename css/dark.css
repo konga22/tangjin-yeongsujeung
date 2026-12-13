@@ -24,7 +24,7 @@ html { background: #070708; }
 .row .meta { font-family: var(--mono); font-size: 11.5px; }
 
 /* 단말기 버튼 */
-.big { border-radius: 14px; background: var(--accent); color: #fff; }
+.big { border-radius: 14px; background: var(--accent-fill); color: #fff; }
 .big[disabled] { background: var(--soft); color: var(--sub); }
 .field .send, .paste .go, .ccard .fieldline button { background: var(--ink); color: var(--on-lime); border-radius: 10px; }
 .switch { background: rgba(244, 244, 240, .18); }
@@ -60,7 +60,7 @@ html { background: #070708; }
 .keys button:active { background: var(--surface2); }
 .chips button { background: var(--paper); }
 .amt { font-weight: 700; }
-.amt.empty { color: rgba(244, 244, 240, .25); }
+.amt.empty { color: var(--sub); }
 .photobox { background: var(--paper); border-radius: 20px; }
 .coins button { background: var(--paper); box-shadow: none; border-radius: 14px; }
 .coins button.on { box-shadow: inset 0 0 0 2px var(--lime); }
@@ -85,7 +85,7 @@ html { background: #070708; }
 :is(.stp,.tag,.stampbtns button,.ccard .two button,.invite .two button,.bigstamp)[data-k="ㅇㅈ"],
 :is(.stp,.tag,.stampbtns button,.ccard .two button,.invite .two button,.bigstamp)[data-k="사라"] { background: var(--lime); color: var(--on-lime); border: 0; outline: 0; border-radius: 4px; padding: 0 8px; font-family: var(--font); font-size: 13px; line-height: 22px; }
 :is(.stp,.tag,.stampbtns button,.ccard .two button,.invite .two button,.bigstamp)[data-k="미쳤냐"],
-:is(.stp,.tag,.stampbtns button,.ccard .two button,.invite .two button,.bigstamp)[data-k="참아"] { background: var(--accent); color: #fff; border: 0; outline: 0; border-radius: 4px; padding: 0 8px; }
+:is(.stp,.tag,.stampbtns button,.ccard .two button,.invite .two button,.bigstamp)[data-k="참아"] { background: var(--accent-fill); color: #fff; border: 0; outline: 0; border-radius: 4px; padding: 0 8px; }
 :is(.stp,.tag,.stampbtns button,.ccard .two button,.invite .two button,.bigstamp)[data-k="샀어요"] { background: var(--paper); color: var(--accent); border: 1.5px solid var(--accent); outline: 0; border-radius: 4px; padding: 0 8px; }
 :is(.stp,.tag,.stampbtns button,.ccard .two button,.invite .two button,.bigstamp)[data-k="참았어요"] { background: var(--paper); color: var(--lime); border: 1.5px solid var(--lime); outline: 0; border-radius: 4px; padding: 0 8px; }
 [data-k="ㅇㅈ"]::before { content: '✓ '; } [data-k="미쳤냐"]::before { content: '! '; }
@@ -176,3 +176,9 @@ html { background: #070708; }
 .stp[data-k="미쳤냐"], .stp[data-k="참아"], .stp[data-k="샀어요"] { --wave: var(--accent); }
 @media (prefers-reduced-motion: reduce) { .stp.pop, .stp.pop::after { animation: none !important; } }
 .ccard:not(.upload) .xmark { left: 26%; top: 14%; width: 48%; height: 30%; }
+
+/* 대비 4.5:1: 흰 글씨가 올라가는 주홍 면은 한 단계 어둡게(3.56 → 4.7). 글자·테두리로 쓰는 주홍(#FF3B1F)은 그대로 */
+:root { --accent-fill: #D32310; }
+.big { background: var(--accent-fill); }
+.cardscr .foot .alt { background: var(--ink); }
+input::placeholder, textarea::placeholder { color: var(--sub); opacity: 1; }
