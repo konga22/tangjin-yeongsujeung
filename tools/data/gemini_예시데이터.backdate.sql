@@ -1,0 +1,22 @@
+-- 날짜 맞추기(시간은 한국 시간). 방 코드 VJWWE6
+begin;
+update tangjin_items set created_at = '2026-12-01 09:18:00+09' where id = 'e5352da7-4b2f-4c6b-af1f-fca061ec0a8f';
+update tangjin_items set created_at = '2026-12-02 23:49:00+09' where id = '9a581878-4f17-44bd-b84c-dac4d022653e';
+update tangjin_items set created_at = '2026-12-03 15:29:00+09' where id = '8b185528-fb08-45be-b43a-b7d8efc29dd2';
+update tangjin_items set created_at = '2026-12-04 13:27:00+09' where id = '0158f1b4-4dab-4429-a524-b74bc27fc0d5';
+update tangjin_items set created_at = '2026-12-05 22:22:00+09' where id = 'c4cc03a4-4a1e-42fe-a3c2-fbf715b38bee';
+update tangjin_items set created_at = '2026-12-06 18:33:00+09' where id = 'f0f41490-f122-4cfa-9c66-75a808e91627';
+update tangjin_items set created_at = '2026-12-07 02:01:00+09' where id = '08d5058c-986f-488a-bb6d-cc02c8fa4778';
+update tangjin_items set created_at = '2026-12-07 14:31:00+09' where id = '4953268b-0c31-4704-91e4-4fede51d8794';
+update tangjin_items set created_at = '2026-12-08 23:48:00+09' where id = '5a6a092c-b948-43ee-9413-3b6a0d8d6c31';
+update tangjin_items set created_at = '2026-12-09 20:32:00+09' where id = 'def447ad-2742-4bcb-adcc-d961a823517c';
+update tangjin_items set created_at = '2026-12-10 21:45:00+09' where id = '09040050-f3c1-4553-ac78-9229b49c6b95';
+update tangjin_items set created_at = '2026-12-11 23:34:00+09' where id = '53ed5222-e6e0-4fff-92f9-7f1750368242';
+update tangjin_items set created_at = '2026-12-12 16:19:00+09' where id = 'fcc2dfae-b772-4472-8aa1-619a91ae0f7b';
+update tangjin_items set created_at = '2026-12-13 01:29:00+09' where id = '32463b61-c22f-4fbd-b770-6ed4a01fda0a';
+update tangjin_carts set created_at = '2026-12-13 18:45:00+09' where id = 'dc83ee3c-03e9-4ae4-854e-da28695845d9';
+update tangjin_carts set created_at = '2026-12-12 18:40:00+09' where id = '1c96e960-feee-4081-ba44-3b89439f5cc2';
+update tangjin_carts set created_at = '2026-12-10 18:04:00+09' where id = 'd926ccd0-89c5-49f2-a7d5-87926f714d80';
+update tangjin_carts set created_at = '2026-12-08 18:05:00+09' where id = '53b309a5-71f8-40e3-94da-19d139cb0a58';
+update tangjin_carts set created_at = '2026-12-03 18:21:00+09' where id = 'bd09e0a2-fda9-45d8-b2ed-c612e91fd7ba';
+commit;

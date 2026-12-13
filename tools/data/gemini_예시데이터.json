@@ -1,0 +1,101 @@
+{
+  "people": ["유자", "수달", "도토리"],
+  "items": [
+    {"nick": "유자", "name": "아아 벤티", "amount": 5000, "kind": "spend", "day": 1, "hour": 9},
+    {"nick": "수달", "name": "마라탕+꿔바로우", "amount": 24500, "kind": "spend", "day": 2, "hour": 23},
+    {"nick": "도토리", "name": "겨울 숏패딩", "amount": 109000, "kind": "spend", "day": 3, "hour": 15},
+    {"nick": "유자", "name": "삼김+컵라면", "amount": 5500, "kind": "spend", "day": 4, "hour": 13},
+    {"nick": "수달", "name": "오늘 무지출", "amount": 0, "kind": "none", "day": 5, "hour": 22},
+    {"nick": "도토리", "name": "친구 생일선물", "amount": 54000, "kind": "spend", "day": 6, "hour": 18},
+    {"nick": "유자", "name": "새벽 택시비", "amount": 28500, "kind": "spend", "day": 7, "hour": 2},
+    {"nick": "수달", "name": "카공 라떼+쿠키", "amount": 8500, "kind": "spend", "day": 7, "hour": 14},
+    {"nick": "도토리", "name": "야식 떡볶이", "amount": 23000, "kind": "spend", "day": 8, "hour": 23},
+    {"nick": "유자", "name": "겨울 화장품 세일", "amount": 62000, "kind": "spend", "day": 9, "hour": 20},
+    {"nick": "수달", "name": "연말 모임 고기", "amount": 46000, "kind": "spend", "day": 10, "hour": 21},
+    {"nick": "도토리", "name": "오늘 무지출", "amount": 0, "kind": "none", "day": 11, "hour": 23},
+    {"nick": "유자", "name": "크리스마스 향초", "amount": 52000, "kind": "spend", "day": 12, "hour": 16},
+    {"nick": "수달", "name": "새벽 배달 치킨", "amount": 24000, "kind": "spend", "day": 13, "hour": 1}
+  ],
+  "stamps": [
+    {"item": 0, "nick": "수달", "kind": "ㅇㅈ", "line": "1교시는 카페인 필수지"},
+    {"item": 1, "nick": "유자", "kind": "미쳤냐", "line": "밤 11시에 꿔바로우까지?"},
+    {"item": 1, "nick": "도토리", "kind": "ㅇㅈ", "line": "시험기간엔 칼로리 0임"},
+    {"item": 2, "nick": "유자", "kind": "미쳤냐", "line": "작년 패딩 멀쩡하잖아"},
+    {"item": 2, "nick": "수달", "kind": "ㅇㅈ", "line": "오늘 영하라서 이건 인정"},
+    {"item": 3, "nick": "도토리", "kind": "ㅇㅈ", "line": ""},
+    {"item": 4, "nick": "유자", "kind": "ㅇㅈ", "line": "와 드디어 하루 버텼네"},
+    {"item": 4, "nick": "도토리", "kind": "ㅇㅈ", "line": "내일 폭주할 각인데"},
+    {"item": 5, "nick": "수달", "kind": "ㅇㅈ", "line": "생일은 어쩔 수 없지"},
+    {"item": 6, "nick": "수달", "kind": "미쳤냐", "line": "막차 5분 차이 실화냐"},
+    {"item": 6, "nick": "도토리", "kind": "미쳤냐", "line": "2만8천원이면 치킨 한마리"},
+    {"item": 8, "nick": "유자", "kind": "미쳤냐", "line": "나 왜 안 불렀어"},
+    {"item": 9, "nick": "도토리", "kind": "미쳤냐", "line": "세일이라서 6만원 쓴거냐"},
+    {"item": 9, "nick": "수달", "kind": "미쳤냐", "line": "아낀 게 아니라 쓴 거임"},
+    {"item": 10, "nick": "도토리", "kind": "ㅇㅈ", "line": ""},
+    {"item": 11, "nick": "수달", "kind": "ㅇㅈ", "line": "기숙사 밖 안 나갔지?"},
+    {"item": 12, "nick": "도토리", "kind": "ㅇㅈ", "line": "연말 감성 챙겼네"},
+    {"item": 13, "nick": "유자", "kind": "미쳤냐", "line": "새벽 1시에 치킨은 반칙"},
+    {"item": 13, "nick": "도토리", "kind": "미쳤냐", "line": "이 방은 절약 글렀다"}
+  ],
+  "carts": [
+    {
+      "nick": "유자",
+      "title": "캡슐 커피머신 입문 세트",
+      "price": 89000,
+      "mall": "오늘의집",
+      "status": "think",
+      "day": 13,
+      "votes": [
+        {"nick": "수달", "kind": "참아", "line": "어차피 귀찮아서 사먹음"},
+        {"nick": "도토리", "kind": "참아", "line": "캡슐 값이 더 나갈걸"}
+      ]
+    },
+    {
+      "nick": "수달",
+      "title": "무선 기계식 키보드",
+      "price": 128000,
+      "mall": "29CM",
+      "status": "think",
+      "day": 12,
+      "votes": [
+        {"nick": "유자", "kind": "사라", "line": "과제 잘 될 것 같긴 함"},
+        {"nick": "도토리", "kind": "참아", "line": "도서관에서 못 쓰잖아"}
+      ]
+    },
+    {
+      "nick": "도토리",
+      "title": "기모 오버핏 후드집업",
+      "price": 49000,
+      "mall": "무신사",
+      "status": "saved",
+      "day": 10,
+      "votes": [
+        {"nick": "유자", "kind": "참아", "line": "옷장에 검은 후드 세 벌"},
+        {"nick": "수달", "kind": "참아", "line": "이거 참으면 일주일 커피"}
+      ]
+    },
+    {
+      "nick": "유자",
+      "title": "손난로 겸용 보조배터리",
+      "price": 15000,
+      "mall": "네이버 스마트스토어",
+      "status": "saved",
+      "day": 8,
+      "votes": [
+        {"nick": "도토리", "kind": "참아", "line": "핫팩 사면 삼천원인데"}
+      ]
+    },
+    {
+      "nick": "도토리",
+      "title": "덕다운 겨울 숏패딩",
+      "price": 109000,
+      "mall": "무신사",
+      "status": "bought",
+      "day": 3,
+      "votes": [
+        {"nick": "수달", "kind": "사라", "line": "이번 겨울 버티려면 사야지"},
+        {"nick": "유자", "kind": "참아", "line": "결국 샀네 진짜ㅋㅋ"}
+      ]
+    }
+  ]
+}
