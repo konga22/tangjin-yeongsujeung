@@ -5,6 +5,8 @@ import { $, esc, won, ago, toast, pickFile, shrink, haptic, todayKey } from './u
 import { stampSheet } from './home.js';
 
 const statusTag = { bought: '샀어요', saved: '참았어요' };
+const JUNK = /존재하지 않|찾을 수 없|삭제된|access denied|not found|^모든 취향|^네이버\+? ?스토어$|^쿠팡!?$|^무신사$/i;
+const hostOf = (u) => { try { return new URL(u).hostname.replace(/^(www|m)\./, ''); } catch { return '이 쇼핑몰'; } };
 let pending = null;   // 주소 읽기 실패 때 띄우는 캡처 올리기 칸 {url, title, price, image}
 let loadingUrl = false;
 
@@ -18,7 +20,7 @@ export function drawCart() {
   view().innerHTML = `<section class="screen">${headHtml('cart')}
     <form class="paste" id="pf"><input class="inp" id="pu" inputmode="url" autocomplete="off" placeholder="사고 싶은 상품 주소 붙여넣기"><button class="go" id="pg" type="submit">${loadingUrl ? '<span class="spin" style="border-color:rgba(255,255,255,.4);border-top-color:#fff"></span>' : '올리기'}</button></form>
     ${pending ? fallbackHtml() : ''}
-    <div class="cartlist" id="cl">${carts.map((c) => cardHtml(c, d)).join('') || '<div class="empty-msg">살까 말까 고민인 것을 올려 보세요</div>'}</div></section>`;
+    <div class="cartlist" id="cl">${carts.map((c) => cardHtml(c, d)).join('') || '<div class="empty-msg"><img class="empty-art" src="img/empty-cart.webp" alt="" loading="lazy" onerror="this.remove()">살까 말까 고민인 것을 올려 보세요</div>'}</div></section>`;
   bindHead(); bindCart();
 }
 function fallbackHtml() {
@@ -69,9 +71,11 @@ async function addByUrl(raw) {
     if (!(R.ogAvailable() && store.isRemote(S.code))) throw new Error('no og');
     const o = await R.fetchOg(u);
     loadingUrl = false;
-    if (!(+o.price > 0)) { pending = { url: u, title: o.title || '', price: '', image: o.image || null, msg: '가격은 못 읽었어요. 가격만 적어 주세요.' }; return drawCart(); }   // 가격이 비면 손으로 입력
-    await saveCart({ url: u, title: o.title || u, price: +o.price, image: o.image || null });
-  } catch { loadingUrl = false; pending = { url: u, title: '', price: '', image: null }; drawCart(); }
+    if (JUNK.test(o.title || '')) o.title = o.image = null;   // 상품이 아니라 첫 화면·오류 문구가 온 경우
+    if (!o.title) { pending = { url: u, title: '', price: '', image: null, msg: `${hostOf(u)}에서는 상품 정보를 못 읽었어요. 상품 화면을 캡처해 올려 주세요.` }; return drawCart(); }
+    if (!(+o.price > 0)) { pending = { url: u, title: o.title, price: '', image: o.image || null, msg: '가격은 못 읽었어요. 가격만 적어 주세요.' }; return drawCart(); }   // 가격이 비면 손으로 입력
+    await saveCart({ url: u, title: o.title, price: +o.price, image: o.image || null });
+  } catch (e) { loadingUrl = false; pending = { url: u, title: '', price: '', image: null, msg: e.message === 'no og' ? '이 방에서는 주소로 상품을 못 읽어요. 캡처로 올려 주세요.' : `${hostOf(u)}는 상품 읽기가 막혀 있어요. 상품 화면을 캡처해 올려 주세요.` }; drawCart(); }
 }
 async function saveCart(c) {
   try { await store.addCart(S.code, c); haptic([12]); } catch { toast('올리지 못했어요. 다시 해 주세요'); }
