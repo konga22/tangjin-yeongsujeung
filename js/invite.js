@@ -6,12 +6,14 @@ import { amountText } from './home.js';
 export async function startRoute(m, q) {
   const has = store.rooms().length > 0;
   view().innerHTML = `<section class="screen start"><h1>${has && q.get('new') ? '새 방 만들기' : '탕진영수증'}</h1>
-    <div class="choice"><button data-h="0">금액 공개 방<small>금액이 보여요</small></button><button data-h="1">동전 단계 방<small>동전 개수로만</small></button></div>
+    <button class="big" id="mk">방 만들기</button>
+    <div class="setrow coinopt"><span>금액 숨기고 동전으로 쓰기<small>친구끼리 금액 부담 없이</small></span><button class="switch" id="coin" aria-label="동전 단계 방으로 만들기"></button></div>
     ${has ? `<button class="link" id="back">돌아가기</button>` : `<button class="link" id="demo">시연 방 구경하기</button>`}</section>`;
-  document.querySelectorAll('.choice button').forEach((b) => { b.onclick = async () => {
-    b.disabled = true;
-    try { S.code = await store.createRoom('우리 방', b.dataset.h === '1'); S.news = null; go('#/'); } catch { b.disabled = false; toast('방을 만들지 못했어요. 다시 해 주세요'); }
-  }; });
+  const coin = $('#coin'); coin.onclick = () => coin.classList.toggle('on');
+  $('#mk').onclick = async (e) => {
+    const b = e.currentTarget; b.disabled = true;
+    try { S.code = await store.createRoom('우리 방', coin.classList.contains('on')); S.news = null; go('#/'); } catch { b.disabled = false; toast('방을 만들지 못했어요. 다시 해 주세요'); }
+  };
   const dm = $('#demo'); if (dm) dm.onclick = async () => { await store.load('DEMO'); store.setCurrent('DEMO'); S.code = 'DEMO'; S.news = null; go('#/'); };
   const bk = $('#back'); if (bk) bk.onclick = () => go('#/');
 }

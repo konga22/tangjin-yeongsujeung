@@ -53,11 +53,12 @@ export function drawHome() {
   view().innerHTML = `<section class="screen">${headHtml('money')}
     <div class="total">${S.news?.length ? `<div class="news">${newsLine()}</div>` : ''}<div class="big-n">${bigNumber(d, st)}</div>
     <div class="saved">${st.m + 1}월 누적${hide ? ' · 동전' : ''} · 아낀 돈 <b>${hide ? Math.round(st.saved / 4500) + '개' : won(st.saved) + '원'}</b></div></div>
-    <div class="paperwrap"><div class="paper" id="paper"><div class="tear"></div>${zero}${html || '<div class="empty-msg"><img class="empty-art" src="img/empty-money.webp" alt="" loading="lazy" onerror="this.remove()">아직 영수증이 비었어요</div>'}<div class="end"></div></div></div>
+    <div class="paperwrap"><div class="paper" id="paper"><div class="tear"></div>${zero}${html || '<div class="empty-msg"><img class="empty-art" src="img/empty-money.webp" alt="" loading="lazy" onerror="this.remove()">아직 영수증이 비었어요</div>'}<div class="end"></div></div><button class="cutbar" id="cut"><span>이달 영수증 뽑기</span></button></div>
     <div class="bottom"><button class="big" id="add">+ 방금 쓴 것 찍기</button></div></section>`;
   bindHead();
   const paper = $('#paper'); paper.scrollTop = 0;
   $('#add').onclick = () => go('#/add');
+  $('#cut').onclick = () => go('#/card');
   const z = $('#zero'); if (z) z.onclick = () => zeroSpend();
   paper.querySelectorAll('.row').forEach((r) => { r.onclick = () => detailSheet(r.dataset.id); });
   if (S.printItem) printFeel(S.printItem, hide);
