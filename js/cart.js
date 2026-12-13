@@ -22,7 +22,7 @@ export function drawCart() {
   bindHead(); bindCart();
 }
 function fallbackHtml() {
-  return `<div class="fallback"><p class="sub">상품 정보를 못 읽었어요. 캡처로 올려 주세요.</p>
+  return `<div class="fallback"><p class="sub">${pending.msg || '상품 정보를 못 읽었어요. 캡처로 올려 주세요.'}</p>
     <button class="up" id="fbimg" style="${pending.image ? `background-image:url('${pending.image}')` : ''}">${pending.image ? '' : '캡처 올리기'}</button>
     <div class="fieldline"><input id="fbt" placeholder="상품 이름" maxlength="40" value="${esc(pending.title || '')}"></div>
     <div class="fieldline"><input id="fbp" inputmode="numeric" placeholder="가격" value="${pending.price || ''}"><button id="fbok">올리기</button></div></div>`;
@@ -68,7 +68,9 @@ async function addByUrl(raw) {
   try {
     if (!(R.ogAvailable() && store.isRemote(S.code))) throw new Error('no og');
     const o = await R.fetchOg(u);
-    loadingUrl = false; await saveCart({ url: u, title: o.title || u, price: +o.price || 0, image: o.image || null });
+    loadingUrl = false;
+    if (!(+o.price > 0)) { pending = { url: u, title: o.title || '', price: '', image: o.image || null, msg: '가격은 못 읽었어요. 가격만 적어 주세요.' }; return drawCart(); }   // 가격이 비면 손으로 입력
+    await saveCart({ url: u, title: o.title || u, price: +o.price, image: o.image || null });
   } catch { loadingUrl = false; pending = { url: u, title: '', price: '', image: null }; drawCart(); }
 }
 async function saveCart(c) {
