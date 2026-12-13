@@ -1,10 +1,11 @@
+import { maybeTour } from './tutorial.js';
 import * as store from './store.js';
 import { S, go, view, loading } from './app.js';
 import { $, esc, won, toast, haptic } from './ui.js';
 import { amountText } from './home.js';
 
 export async function startRoute(m, q) {
-  const has = store.rooms().length > 0;
+  const has = store.rooms().length > 0; setTimeout(maybeTour, 0);
   view().innerHTML = `<section class="screen start"><h1>${has && q.get('new') ? '새 방 만들기' : '탕진영수증'}</h1>
     <button class="big" id="mk">방 만들기</button>
     <div class="setrow coinopt"><span>금액 숨기고 동전으로 쓰기<small>친구끼리 금액 부담 없이</small></span><button class="switch" id="coin" aria-label="동전 단계 방으로 만들기"></button></div>

@@ -31,7 +31,7 @@ export function addStep2() {
     <div class="chips" id="chips">${freq.map((f, i) => `<button data-i="${i}">${esc(f.name)}${hide ? miniCoins(f.amount) : `<span class="mono">${won(f.amount)}</span>`}</button>`).join('')}</div>
     ${hide ? `<div class="coins">${[1, 2, 3].map((n) => `<button data-n="${n}" class="${A.coins === n ? 'on' : ''}"><span>${Array.from({ length: n }, () => '<i class="coin"></i>').join('')}</span>${n}개</button>`).join('')}</div>` : `<div class="keys">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '00', '0', '⌫'].map((k) => `<button data-k="${k}">${k}</button>`).join('')}</div>`}
     <div class="foot"><button class="big" id="go" disabled>영수증에 찍기</button></div></section>`;
-  const ok = () => { const n = $('#nm').value.trim(); $('#go').disabled = !(n && (hide ? A.coins : +A.amount > 0)); };
+  const ok = () => { const n = $('#nm').value.trim(), has = hide ? A.coins : +A.amount > 0, g = $('#go'); g.disabled = !(n && has); g.textContent = !n ? '무엇을 썼는지 적어 주세요' : !has ? (hide ? '동전 개수를 골라 주세요' : '금액을 눌러 주세요') : '영수증에 찍기'; };
   const showAmt = () => { const a = $('#amt'); if (!a) return; a.innerHTML = amtHtml(); a.classList.toggle('empty', !A.amount); };
   const markCoins = () => document.querySelectorAll('.coins button').forEach((x) => x.classList.toggle('on', +x.dataset.n === A.coins));
   $('#x').onclick = () => { resetAdd(); go('#/'); };
@@ -40,7 +40,8 @@ export function addStep2() {
   document.querySelectorAll('.coins button').forEach((b) => { b.onclick = () => { A.coins = +b.dataset.n; markCoins(); ok(); }; });
   document.querySelectorAll('#chips button').forEach((b) => { b.onclick = () => { const f = freq[+b.dataset.i]; A.name = f.name; $('#nm').value = f.name; if (hide) A.coins = Math.min(3, f.amount); else A.amount = String(f.amount); showAmt(); markCoins(); ok(); }; });
   ok();
-  $('#go').onclick = () => {
+  $('#go').onclick = (e) => {
+    if (e.currentTarget.disabled) return; e.currentTarget.disabled = true;   // 두 번 눌러도 한 줄만
     const name = $('#nm').value.trim(), amount = hide ? A.coins : +A.amount, photo = A.photo; resetAdd();
     const dd = D();
     store.addItem(S.code, { name, amount, kind: 'spend', photo }).catch(() => { S.printItem = null; toast('올리지 못했어요. 다시 해 주세요'); render(); });

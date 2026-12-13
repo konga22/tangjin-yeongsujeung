@@ -64,6 +64,7 @@ function bindCart() {
   });
 }
 async function decide(c, status) {
+  if (!c || c.status !== 'think') return;   // 두 번 눌러 영수증에 두 줄 올라가는 것 방지
   try {
     await store.setCartStatus(S.code, c.id, status);
     if (status === 'bought') {
@@ -73,6 +74,7 @@ async function decide(c, status) {
   } catch { toast('바꾸지 못했어요'); drawCart(); }
 }
 async function addByUrl(raw) {
+  if (loadingUrl) return;
   let u = raw; if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
   try { new URL(u); } catch { return toast('주소 모양이 아니에요'); }
   loadingUrl = true; drawCart();
@@ -107,6 +109,7 @@ export function drawTime() {
   document.querySelectorAll('.tcard').forEach((el) => { el.onclick = () => { const t = D().times.find((x) => x.id === el.dataset.id); stampSheet('time', t, `<span>${esc(t.nick)}의 하루</span><span class="sub">${esc(t.date)}</span>`, null); }; });
 }
 export async function timeNewRoute() {
+  if (navigator.userActivation && !navigator.userActivation.isActive) return go('#/time');   // 주소로 직접 열면 파일 선택창이 안 떠서 멈추므로 돌려보낸다
   const f = await pickFile('image/*'); if (!f) return go('#/time');
   let src; try { src = await shrink(f, 1080, 0.85); } catch { toast('사진을 열 수 없어요'); return go('#/time'); }
   const bands = [];
