@@ -20,7 +20,7 @@ export function drawCart() {
   const keep = $('#cl')?.scrollTop || 0, n = carts.length;
   const hint = n > 1 && !localStorage.getItem('tj:v1:swiped');
   const uploadSlide = `<section class="ccard upload" id="up">
-    ${n ? '' : '<img class="empty-art" src="img/empty_cart.webp" alt="" loading="lazy" onerror="this.remove()"><p class="sub">살까 말까 고민인 것을 올려 보세요</p>'}
+    ${n ? '' : '<div class="tapeframe"><i class="tape a"></i><i class="tape b"></i><span class="pen">살까 말까 링크 여기 붙여</span></div><p class="sub">살까 말까 고민인 것을 올려 보세요</p>'}
     ${pending ? fallbackHtml() : ''}
     <form class="paste" id="pf"><input class="inp" id="pu" inputmode="url" autocomplete="off" placeholder="사고 싶은 상품 주소 붙여넣기"><button class="go" id="pg" type="submit">${loadingUrl ? '<span class="spin" style="border-color:rgba(255,255,255,.4);border-top-color:#fff"></span>' : '올리기'}</button></form></section>`;
   view().innerHTML = `<section class="screen">${headHtml('cart')}
@@ -42,7 +42,7 @@ function cardHtml(c, d, no, total, hint) {
   const st = store.stampsOf(d, c.id), mine = st.find((s) => s.author_id === store.me.uid);
   const cm = st.filter((s) => s.line).sort((a, b) => b.created_at - a.created_at).slice(0, 2);
   const cnt = (k) => st.filter((s) => s.kind === k).length;
-  return `<article class="ccard" data-id="${esc(c.id)}"><a class="img" href="${esc(c.url || '#')}" target="_blank" rel="noopener" style="${c.image ? `background-image:url('${c.image.replace(/'/g, '%27')}')` : ''}">${statusTag[c.status] ? `<span class="tag" data-k="${statusTag[c.status]}">${statusTag[c.status]}</span>` : ''}<span class="no">${no} / ${total}</span><span class="pile">${st.map((x) => `<span class="stp lg ${S.popIds.has(c.id) && x.author_id === store.me.uid ? 'pop' : ''}" data-k="${esc(x.kind)}">${esc(x.kind)}</span>`).join('')}</span>${hint ? '<span class="swipe">위로 밀어서 다음 상품</span>' : ''}</a>
+  return `<article class="ccard" data-id="${esc(c.id)}"><a class="img" href="${esc(c.url || '#')}" target="_blank" rel="noopener" style="${c.image ? `background-image:url('${c.image.replace(/'/g, '%27')}')` : ''}">${statusTag[c.status] ? `<span class="tag" data-k="${statusTag[c.status]}">${statusTag[c.status]}</span>` : ''}${cnt('참아') > cnt('사라') ? `<svg class="xmark ${S.popIds.has(c.id) ? 'draw' : ''}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M10 12 C32 28 58 60 90 86 C93 88 94 92 91 93"/><path pathLength="1" d="M88 6 C66 32 36 62 12 90 C9 93 6 91 7 88"/></svg>` : ''}<span class="no">${no} / ${total}</span><span class="pile">${st.map((x) => `<span class="stp lg ${S.popIds.has(c.id) && x.author_id === store.me.uid ? 'pop' : ''}" data-k="${esc(x.kind)}">${esc(x.kind)}</span>`).join('')}</span>${hint ? '<span class="swipe">위로 밀어서 다음 상품</span>' : ''}</a>
     <div class="ti">${esc(c.title || c.url)}</div><div class="pr">${c.price ? won(c.price) + '원' : '가격 모름'}</div><div class="who">${esc(c.nick)} · ${ago(c.created_at)}</div>
     <div class="two"><button data-k="사라" class="${mine?.kind === '사라' ? 'on' : ''}">사라${cnt('사라') ? ' ' + cnt('사라') : ''}</button><button data-k="참아" class="${mine?.kind === '참아' ? 'on' : ''}">참아${cnt('참아') ? ' ' + cnt('참아') : ''}</button></div>
     <div class="cm2">${cm.map((s) => `<span><b>${esc(s.nick)}</b> ${esc(s.line)}</span>`).join('')}</div>

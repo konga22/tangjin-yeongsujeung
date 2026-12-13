@@ -53,7 +53,7 @@ export function drawHome() {
   view().innerHTML = `<section class="screen">${headHtml('money')}
     <div class="total">${S.news?.length ? `<div class="news">${newsLine()}</div>` : ''}<div class="big-n">${bigNumber(d, st)}</div>
     <div class="saved">${st.m + 1}월 누적${hide ? ' · 동전' : ''} · 아낀 돈 <b>${hide ? Math.round(st.saved / 4500) + '개' : won(st.saved) + '원'}</b></div></div>
-    <div class="paperwrap"><div class="paper" id="paper"><div class="tear"></div>${zero}${html || '<div class="empty-msg"><img class="empty-art" src="img/empty_room.webp" alt="" loading="lazy" onerror="this.remove()">아직 영수증이 비었어요</div>'}<div class="end"></div></div><button class="cutbar" id="cut"><span>이달 영수증 뽑기</span></button></div>
+    <div class="paperwrap"><div class="paper" id="paper"><div class="tear"></div>${zero}${html || '<div class="empty-msg"><div class="blank"><span>품목 없음</span><i></i><b>0원</b></div><p>아직 영수증이 비었어요</p><svg class="arrowd" viewBox="0 0 60 90" aria-hidden="true"><path pathLength="1" d="M30 4 C16 26 44 44 29 72"/><path pathLength="1" d="M14 58 L29 78 L46 56"/></svg></div>'}<div class="end"></div></div><button class="cutbar" id="cut"><span>이달 영수증 뽑기</span></button></div>
     <div class="bottom"><button class="big" id="add">+ 방금 쓴 것 찍기</button></div></section>`;
   bindHead();
   const paper = $('#paper'); paper.scrollTop = 0;

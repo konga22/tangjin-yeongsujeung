@@ -19,7 +19,7 @@ export function cardData(d) {
 }
 async function loadFonts(texts) {
   if (!document.fonts) return;
-  try { await Promise.all([`800 64px ${SANS}`, `600 36px ${SANS}`, `700 36px ${SANS}`, `700 96px ${MONO}`, `500 36px ${MONO}`].map((f) => document.fonts.load(f, texts))); await document.fonts.ready; } catch {}
+  try { await Promise.all([`800 64px ${SANS}`, `600 36px ${SANS}`, `700 36px ${SANS}`, `400 72px "Black Han Sans"`, `700 96px ${MONO}`, `500 36px ${MONO}`].map((f) => document.fonts.load(f, texts))); await document.fonts.ready; } catch {}
 }
 function zig(g, x0, x1, y, color) {   // 지그재그 끝: 이빨 모양 세모를 아래로 붙인다
   g.fillStyle = color; g.beginPath();
@@ -40,7 +40,6 @@ export async function drawCard(cv, d) {
   const C = W / 2; g.textBaseline = 'alphabetic';
   const T = (s, x, y, font, color, align = 'left') => { g.font = font; g.fillStyle = color; g.textAlign = align; g.fillText(s, x, y); };
   T('탕진영수증', C, 370, `800 76px ${SANS}`, INK, 'center');
-  await new Promise((ok) => { const im = new Image(); im.onload = () => { g.save(); g.translate(PX + PW - 125, 385); g.rotate(10 * Math.PI / 180); g.drawImage(im, -105, -105, 210, 210); g.restore(); ok(); }; im.onerror = ok; im.src = 'img/result_bought.webp'; });   // 우측 위 스티커(곰고양이, 없으면 건너뜀)
   T(c.title, C, 424, `600 34px ${SANS}`, SUB, 'center');
   T(c.ym, C, 470, `500 30px ${MONO}`, SUB, 'center');
   dash(g, 505);
@@ -63,9 +62,13 @@ export async function drawCard(cv, d) {
   }
   T(c.st.king ? `탕진왕 ${c.st.king[0]}` : '탕진왕 아직 없음', PX + 50, 1330, `700 40px ${SANS}`, INK);
   T(`친구 덕분에 아낀 돈 ${c.saved}`, PX + 50, 1384, `700 36px ${SANS}`, INK);
-  // 도장
-  g.save(); g.translate(790, 1230); g.rotate(-0.2); g.strokeStyle = RED; g.lineWidth = 8; g.beginPath(); g.roundRect(-140, -52, 280, 104, 14); g.stroke();
-  g.fillStyle = RED; g.font = `900 58px ${SANS}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('탕진 완료', 0, 4); g.restore(); g.textBaseline = 'alphabetic';
+  // 도장: 글자와 테두리를 한 장에 그린 뒤 같은 잉크 빠짐 마스크로 한 번에 깎는다(합성 티 방지)
+  const st = document.createElement('canvas'); st.width = 420; st.height = 200; const sg = st.getContext('2d');
+  sg.translate(210, 100); sg.strokeStyle = RED; sg.fillStyle = RED; sg.lineWidth = 9; sg.beginPath(); sg.roundRect(-170, -70, 340, 140, 14); sg.stroke();
+  sg.lineWidth = 3; sg.beginPath(); sg.roundRect(-154, -54, 308, 108, 8); sg.stroke();
+  sg.font = `400 72px "Black Han Sans", ${SANS}`; sg.textAlign = 'center'; sg.textBaseline = 'middle'; sg.fillText('탕진 확정', 0, 4);
+  await new Promise((ok) => { const im = new Image(); im.onload = () => { const m = document.createElement('canvas'); m.width = 420; m.height = 200; const mg = m.getContext('2d'); mg.fillStyle = mg.createPattern(im, 'repeat'); mg.fillRect(0, 0, 420, 200); const md = mg.getImageData(0, 0, 420, 200).data, od = sg.getImageData(0, 0, 420, 200); for (let i = 3; i < od.data.length; i += 4) od.data[i] = od.data[i] * md[i] / 255; sg.setTransform(1, 0, 0, 1, 0, 0); sg.putImageData(od, 0, 0); ok(); }; im.onerror = ok; im.src = 'img/ink_mask.png'; });
+  g.save(); g.translate(790, 1240); g.rotate(-0.2); g.globalCompositeOperation = 'multiply'; g.drawImage(st, -210, -100); g.restore();
   // 바코드 띠 + 앱 이름 + 주소 + QR
   let x = PX + 50; let sd = d.room.code.split('').reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7);
   g.fillStyle = INK; while (x < PX + PW - 50) { sd = (sd * 1103515245 + 12345) & 0x7fffffff; const w = 3 + (sd % 3) * 3; g.fillRect(x, 1420, w, 50); x += w + 3 + ((sd >> 3) % 3) * 3; }
