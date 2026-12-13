@@ -208,3 +208,4 @@ h1 { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
 .cardscr .foot { width: 100%; flex-direction: row; gap: 10px; padding-top: 10px; }
 .cardscr .foot .big { flex: 1; }
 .cardscr .foot .alt { flex: none; width: 110px; background: var(--ink); }
+.stage-list { list-style: none; margin: 8px 0 16px; padding: 0; display: grid; gap: 4px; font-size: var(--t-sub); color: var(--sub); }

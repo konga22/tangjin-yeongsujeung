@@ -45,7 +45,7 @@ export async function homeRoute() {
 }
 export function drawHome() {
   const d = D(), st = store.stats(d), hide = d.room.hide_amount, today = todayKey();
-  const items = [...d.items].sort((a, b) => a.created_at - b.created_at);
+  const items = [...d.items].sort((a, b) => b.created_at - a.created_at);   // 최신이 위
   let html = '', lastDay = '';
   for (const it of items) { const k = dkey(it.created_at); if (k !== lastDay) { html += `<div class="daymark">${dlabel(it.created_at)}</div>`; lastDay = k; } html += rowHtml(it, d, S.printItem === it); }
   const doneToday = items.some((i) => i.kind === 'none' && i.author_id === store.me.uid && dkey(i.created_at) === today) || items.some((i) => i.author_id === store.me.uid && i.kind !== 'none' && dkey(i.created_at) === today);
@@ -53,10 +53,10 @@ export function drawHome() {
   view().innerHTML = `<section class="screen">${headHtml('money')}
     <div class="total">${S.news?.length ? `<div class="news">${newsLine()}</div>` : ''}<div class="big-n">${bigNumber(d, st)}</div>
     <div class="saved">${st.m + 1}월 누적${hide ? ' · 동전' : ''} · 아낀 돈 <b>${hide ? Math.round(st.saved / 4500) + '개' : won(st.saved) + '원'}</b></div></div>
-    <div class="paperwrap"><div class="paper" id="paper"><div class="tear"></div>${html || '<div class="empty-msg">아직 영수증이 비었어요</div>'}${zero}<div class="end"></div></div></div>
+    <div class="paperwrap"><div class="paper" id="paper"><div class="tear"></div>${zero}${html || '<div class="empty-msg">아직 영수증이 비었어요</div>'}<div class="end"></div></div></div>
     <div class="bottom"><button class="big" id="add">+ 방금 쓴 것 찍기</button></div></section>`;
   bindHead();
-  const paper = $('#paper'); paper.scrollTop = paper.scrollHeight;
+  const paper = $('#paper'); paper.scrollTop = 0;
   $('#add').onclick = () => go('#/add');
   const z = $('#zero'); if (z) z.onclick = () => zeroSpend();
   paper.querySelectorAll('.row').forEach((r) => { r.onclick = () => detailSheet(r.dataset.id); });
