@@ -6,7 +6,7 @@ import { stampSheet } from './home.js';
 
 const statusTag = { bought: '샀어요', saved: '참았어요' };
 const JUNK = /존재하지 않|찾을 수 없|삭제된|access denied|not found|^모든 취향|^네이버\+? ?스토어$|^쿠팡!?$|^무신사$/i;
-const hostOf = (u) => { try { return new URL(u).hostname.replace(/^(www|m)\./, ''); } catch { return '이 쇼핑몰'; } };
+const hostOf = (u) => { try { const h = new URL(u).hostname.replace(/^(www|m)\./, ''); return /xn--/.test(h) ? '이 쇼핑몰' : h; } catch { return '이 쇼핑몰'; } };
 let pending = null;   // 주소 읽기 실패 때 띄우는 캡처 올리기 칸 {url, title, price, image}
 let loadingUrl = false;
 
@@ -77,8 +77,12 @@ async function decide(c, status) {
 }
 async function addByUrl(raw) {
   if (loadingUrl) return;
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(raw) && !/^https?:\/\//i.test(raw)) return toast('http나 https 주소만 올릴 수 있어요');   // ftp:// 같은 것이 https://ftp://…로 바뀌던 것 막기
+  if (/\s/.test(raw)) return toast('주소 안에 띄어쓰기가 있어요');
   let u = raw; if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
-  try { new URL(u); } catch { return toast('주소 모양이 아니에요'); }
+  try { const x = new URL(u); if (x.href.length >= 1000) { x.search = ''; x.hash = ''; }   // 서버는 1000자 미만만 받는다: 추적 꼬리(?…)를 떼고 본 주소만 쓴다
+    u = x.href.length >= 1000 ? '' : x.href; } catch { return toast('주소 모양이 아니에요'); }
+  if (!u) return toast('주소가 너무 길어요. 짧은 공유 주소를 써 주세요');
   loadingUrl = true; drawCart();
   try {
     if (!(R.ogAvailable() && store.isRemote(S.code))) throw new Error('no og');
