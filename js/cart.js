@@ -1,7 +1,7 @@
 import * as store from './store.js';
 import * as R from './remote.js';
 import { S, go, view, D, headHtml, bindHead } from './app.js';
-import { $, esc, won, ago, toast, pickFile, shrink, haptic, todayKey } from './ui.js';
+import { $, esc, won, ago, toast, pickFile, shrink, haptic, todayKey, reduceMotion } from './ui.js';
 import { stampSheet } from './home.js';
 
 const statusTag = { bought: '샀어요', saved: '참았어요' };
@@ -44,6 +44,7 @@ function cardHtml(c, d, no, total, hint) {
   const cnt = (k) => st.filter((s) => s.kind === k).length;
   return `<article class="ccard" data-id="${esc(c.id)}"><a class="img" href="${esc(c.url || '#')}" target="_blank" rel="noopener" style="${c.image ? `background-image:url('${c.image.replace(/'/g, '%27')}')` : ''}">${statusTag[c.status] ? `<span class="tag" data-k="${statusTag[c.status]}">${statusTag[c.status]}</span>` : ''}${cnt('참아') > cnt('사라') ? `<svg class="xmark ${S.popIds.has(c.id) ? 'draw' : ''}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M10 12 C32 28 58 60 90 86 C93 88 94 92 91 93"/><path pathLength="1" d="M88 6 C66 32 36 62 12 90 C9 93 6 91 7 88"/></svg>` : ''}<span class="no">${no} / ${total}</span><span class="pile">${st.map((x) => `<span class="stp lg ${S.popIds.has(c.id) && x.author_id === store.me.uid ? 'pop' : ''}" data-k="${esc(x.kind)}">${esc(x.kind)}</span>`).join('')}</span>${hint ? '<span class="swipe">위로 밀어서 다음 상품</span>' : ''}</a>
     <div class="ti">${esc(c.title || c.url)}</div><div class="pr">${c.price ? won(c.price) + '원' : '가격 모름'}</div><div class="who">${esc(c.nick)} · ${ago(c.created_at)}</div>
+    ${localStorage.getItem('tj:v1:vsw') ? '' : '<div class="hsw">카드를 옆으로 밀어도 돼요 · 왼쪽 참아 · 오른쪽 사라</div>'}
     <div class="two"><button data-k="사라" class="${mine?.kind === '사라' ? 'on' : ''}">사라${cnt('사라') ? ' ' + cnt('사라') : ''}</button><button data-k="참아" class="${mine?.kind === '참아' ? 'on' : ''}">참아${cnt('참아') ? ' ' + cnt('참아') : ''}</button></div>
     <div class="cm2">${cm.map((s) => `<span><b>${esc(s.nick)}</b> ${esc(s.line)}</span>`).join('')}</div>
     <div class="fieldline"><input maxlength="40" placeholder="한마디" data-line><button data-send>남기기</button></div>
@@ -61,6 +62,7 @@ function bindCart() {
     el.querySelectorAll('.two button').forEach((b) => { b.onclick = async () => { haptic([10, 22, 26]); const line = $('[data-line]', el).value; try { await store.putStamp(S.code, 'cart', id, b.dataset.k, line); } catch { toast('도장을 찍지 못했어요'); } S.popIds.add(id); drawCart(); }; });
     $('[data-send]', el).onclick = async () => { const line = $('[data-line]', el).value.trim(); if (!line) return; const mine = d.stamps.find((s) => s.target_id === id && s.author_id === store.me.uid); if (!mine) return toast('먼저 사라·참아 도장을 찍어 주세요'); try { await store.putStamp(S.code, 'cart', id, mine.kind, line); } catch { toast('남기지 못했어요'); } drawCart(); };
     el.querySelectorAll('[data-d]').forEach((b) => { b.onclick = async () => decide(c, b.dataset.d); });
+    bindSwipeVote(el);
   });
 }
 async function decide(c, status) {
@@ -126,4 +128,50 @@ export async function timeNewRoute() {
     try { await store.addTime(S.code, { image: out, date: todayKey() }); haptic([12]); } catch { toast('올리지 못했어요. 다시 해 주세요'); return; }
     go('#/time');
   };
+}
+
+// 사라/참아 밀어서 도장: 오른쪽으로 밀면 사라, 왼쪽으로 밀면 참아. 손가락을 따라 카드가 기울고 가장자리에 색이 번진다.
+// 문턱(92px)을 넘겨 놓으면 날아가며 도장이 찍히고, 못 넘기면 튕겨 돌아온다. 위아래 넘기기와 버튼은 그대로 쓸 수 있다.
+function bindSwipeVote(el) {
+  const THRESH = 92, calm = reduceMotion();
+  let x0 = 0, y0 = 0, dx = 0, on = false, dead = false, t0 = 0, id = null;
+  const set = (v) => { el.style.setProperty('--sw', String(v)); };
+  const reset = (anim) => {
+    el.classList.remove('swiping'); el.style.transition = anim && !calm ? 'transform .26s cubic-bezier(.3,1.5,.5,1)' : 'none';
+    el.style.transform = ''; el.dataset.sw = ''; set(0);
+  };
+  el.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('input,button,textarea') || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    x0 = e.clientX; y0 = e.clientY; dx = 0; on = false; dead = false; t0 = performance.now(); id = e.pointerId;
+  });
+  el.addEventListener('pointermove', (e) => {
+    if (id !== e.pointerId || dead) return;
+    const mx = e.clientX - x0, my = e.clientY - y0;
+    if (!on) {
+      if (Math.abs(my) > 10 && Math.abs(my) > Math.abs(mx)) { dead = true; return; }   // 세로 넘기기는 그대로 둔다
+      if (Math.abs(mx) < 12) return;
+      on = true; el.classList.add('swiping'); el.style.transition = 'none'; try { el.setPointerCapture(id); } catch {}
+    }
+    dx = mx; const k = Math.min(1, Math.abs(dx) / THRESH), side = dx > 0 ? '사라' : '참아';
+    el.dataset.sw = side; set(k.toFixed(3));
+    if (!calm) el.style.transform = `translateX(${dx * 0.55}px) rotate(${Math.max(-6, Math.min(6, dx * 0.035))}deg)`;
+  });
+  const end = (e) => {
+    if (id !== e.pointerId) return; id = null;
+    if (!on) return; on = false;
+    const fast = Math.abs(dx) / Math.max(1, performance.now() - t0) > 0.6, side = dx > 0 ? '사라' : '참아';
+    const stop = (ev) => ev.stopPropagation(); el.addEventListener('click', stop, true); setTimeout(() => el.removeEventListener('click', stop, true), 0);   // 밀다 손 뗀 자리의 링크 열림만 막고, 곧 풀어 도장 버튼 클릭은 통과
+    if (e.type === 'pointercancel' || (Math.abs(dx) < THRESH && !(fast && Math.abs(dx) > 40))) return reset(true);
+    localStorage.setItem('tj:v1:vsw', '1');
+    const btn = el.querySelector(`.two button[data-k="${side}"]`);
+    if (calm) { reset(false); btn?.click(); return; }
+    el.style.transition = 'transform .16s ease-in, opacity .16s ease-in'; el.style.transform = `translateX(${dx > 0 ? 120 : -120}%) rotate(${dx > 0 ? 12 : -12}deg)`; el.style.opacity = '0';
+    setTimeout(() => { btn?.click(); }, 150);   // 도장이 찍히며 화면이 다시 그려진다(새 카드는 제자리에서 시작)
+    setTimeout(() => {   // 다시 그려지지 않았거나(같은 도장 또 찍음·실패) 카드가 남아 있으면 반대쪽에서 돌아온다
+      if (!el.isConnected) return;
+      el.style.transition = 'none'; el.style.transform = `translateX(${dx > 0 ? -25 : 25}%)`; void el.offsetWidth;
+      el.style.transition = 'transform .24s cubic-bezier(.2,.9,.3,1), opacity .24s ease-out'; el.style.transform = ''; el.style.opacity = ''; el.classList.remove('swiping'); el.dataset.sw = ''; set(0);
+    }, 420);
+  };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
 }

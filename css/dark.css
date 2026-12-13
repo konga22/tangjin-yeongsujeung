@@ -182,3 +182,12 @@ html { background: #070708; }
 .big { background: var(--accent-fill); }
 .cardscr .foot .alt { background: var(--ink); }
 input::placeholder, textarea::placeholder { color: var(--sub); opacity: 1; }
+
+/* ===== 밀어서 도장(사말까): 손가락을 따라 기울고, 문턱에 가까울수록 가장자리에 색이 번진다 ===== */
+.ccard { touch-action: pan-y; --sw: 0; }
+.ccard.swiping { cursor: grabbing; user-select: none; -webkit-user-select: none; z-index: 3; }
+.ccard[data-sw]::after { content: attr(data-sw); position: absolute; inset: 0; z-index: 4; border-radius: 20px; display: flex; align-items: flex-start; justify-content: center; padding-top: 22%; font-size: 64px; font-weight: 900; letter-spacing: -.02em; pointer-events: none; opacity: calc(var(--sw) * .95); }
+.ccard[data-sw="사라"]::after { color: var(--on-lime); background: rgba(200, 255, 46, calc(var(--sw) * .55)); }
+.ccard[data-sw="참아"]::after { color: #fff; background: rgba(211, 35, 16, calc(var(--sw) * .6)); }
+.hsw { text-align: center; font-size: 12px; color: var(--sub); margin: -2px 0 -4px; }
+@media (prefers-reduced-motion: reduce) { .ccard[data-sw]::after { font-size: 48px; } }
