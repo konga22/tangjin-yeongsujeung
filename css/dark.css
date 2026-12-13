@@ -6,7 +6,7 @@
   --accent: #FF3B1F; --on-accent: #fff; --lime: #C8FF2E; --on-lime: #0D0E10; --hl: rgba(200, 255, 46, .3);
   --dash: rgba(244, 244, 240, .1); --soft: rgba(244, 244, 240, .07); --yellow: #C8FF2E; --cream: #22252A;
   --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace; --num: 'Space Grotesk', 'Pretendard Variable', sans-serif;
-  --row-h: 84px; --t-big: 46px; color-scheme: dark;
+  --row-h: 84px; --t-big: 46px; color-scheme: dark; --mask: none;
 }
 html { background: #070708; }
 #phone { box-shadow: 0 0 0 10px #26282D; }
@@ -47,14 +47,14 @@ html { background: #070708; }
 .zero-line { color: var(--lime); text-decoration: none; font-weight: 700; font-size: 14px; }
 .cutbar { background: var(--paper); box-shadow: none; border-top: 0; border-radius: 12px 12px 0 0; }
 .cutbar::before, .cutbar::after { border-top: 1px solid var(--dash); }
-.bottom { background: linear-gradient(transparent, transparent); }
 
 /* 시트·입력 */
 #sheet-root .scrim { background: rgba(0, 0, 0, .6); }
 #sheet-root .sheet { background: var(--paper); }
 .field input, .field textarea, .inp, .ccard .fieldline input { background: var(--surface2); }
 .field input:focus, .inp:focus { box-shadow: inset 0 0 0 2px var(--lime); }
-.setrow { border-bottom-color: var(--dash); }
+.setrow, .ccard .two, .sheet .cmts { border-bottom: 1px solid var(--dash); }
+.ccard .two { border-bottom: 0; }
 .keys { gap: 8px; padding: 6px 20px 0; }
 .keys button { font-family: var(--num); font-weight: 500; font-size: 26px; background: var(--paper); border-radius: 14px; }
 .keys button:active { background: var(--surface2); }
@@ -134,3 +134,5 @@ html { background: #070708; }
 .cardscr #cardcv { box-shadow: none; background: var(--bg); }
 .stage-list { color: var(--sub); }
 .cardscr .foot .alt { background: var(--ink); color: var(--on-lime); }
+.tv-card .stp[data-k] { position: absolute; right: 14px; bottom: 16px; width: auto; font-size: 15px; line-height: 28px; padding: 0 12px; }
+.screen > .paste { padding: 10px 12px 6px; }
