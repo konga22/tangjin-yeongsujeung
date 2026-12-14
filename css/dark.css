@@ -198,3 +198,37 @@ input::placeholder, textarea::placeholder { color: var(--sub); opacity: 1; }
 .head .tools .demotag { color: var(--lime); }
 .setrow .demos { display: flex; gap: 14px; }
 .setrow .demos .link.on { color: var(--lime); font-weight: 800; }
+
+/* ---- 12/15 사말까가 메인 + 전국 사말까(익명) ---- */
+.sub2 { flex: none; display: flex; gap: 6px; padding: 2px 16px 10px; }
+.sub2 button { height: 32px; padding: 0 14px; border-radius: 16px; font-size: 14px; font-weight: 700; color: var(--sub); background: var(--surface2); }
+.sub2 button[aria-selected="true"] { background: var(--ink); color: var(--on-lime); }
+.bottom.slim { flex: none; min-height: 0; padding: 10px 16px calc(14px + env(safe-area-inset-bottom)); }
+.scope { display: flex; gap: 6px; justify-content: center; margin-top: 14px; }
+.scope button { height: 36px; padding: 0 14px; border-radius: 18px; font-size: 14px; font-weight: 700; background: var(--surface2); color: var(--sub); }
+.scope button[aria-checked="true"] { background: var(--lime); color: var(--on-lime); }
+.scope-note { font-size: 12.5px; color: var(--sub); margin: 8px 8px 0; line-height: 1.5; }
+.pubtag { color: var(--lime); font-weight: 700; }
+.ccard .pubtoggle { align-self: center; font-size: 13px; color: var(--sub); padding: 2px 8px; }
+.pcard .noimg { position: absolute; inset: 0; display: grid; place-items: center; color: var(--sub); font-size: 13px; }
+.pcard .ratio { height: 8px; border-radius: 4px; background: var(--accent-fill, var(--accent)); overflow: hidden; margin-top: 4px; }
+.pcard .ratio i { display: block; height: 100%; background: var(--lime); border-radius: 4px 0 0 4px; transition: width .3s cubic-bezier(.2, .9, .3, 1); }
+.pcard .ratio-l { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; color: var(--sub); font-family: var(--num); }
+.pcard .report { align-self: center; font-size: 12px; color: var(--sub); padding: 2px 8px; }
+.pcard .mine-note { text-align: center; font-size: 13px; padding: 8px 0; }
+.pubwait { margin: auto; padding: 40px 0; }
+.howto { background: var(--surface2); border-radius: 12px; padding: 12px 14px; margin-top: 8px; font-size: 14px; }
+.howto ol { margin: 6px 0 0; padding-left: 18px; line-height: 1.7; color: var(--sub); }
+.howto ol b { color: var(--ink); }
+.howto .field { margin-top: 8px; }
+.howto .field input { font-size: 12px; }
+.setrow small { display: block; font-size: 12px; color: var(--sub); font-weight: 400; }
+.phototile { flex: none; width: 48px; height: 48px; border-radius: 10px; background: var(--surface2) center / cover; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; color: var(--sub); }
+.phototile .camglyph { transform: scale(.6); margin: -6px 0 -4px; }
+.chips .smsbtn { background: var(--lime); color: var(--on-lime); font-weight: 700; }
+.tv-pub .r { display: flex; justify-content: space-between; font-weight: 700; font-family: var(--num); border-bottom: 0 !important; }
+.tv-pub .bar { height: 10px; border-radius: 5px; background: var(--accent-fill, var(--accent)); overflow: hidden; }
+.tv-pub .bar i { display: block; height: 100%; background: var(--lime); }
+.tv-pub small { display: block; margin-top: 10px; font-size: 12px; color: var(--sub); text-align: center; }
+.tv-sms p { margin: 0 0 10px; font-size: 12.5px; line-height: 1.5; color: var(--sub); background: var(--surface2); padding: 10px 12px; border-radius: 12px 12px 12px 2px; }
+#sheet-root .sheet > * { flex-shrink: 0; }   /* 긴 시트에서 칸이 눌려 겹치던 것 */

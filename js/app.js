@@ -27,7 +27,7 @@ export function headHtml(tab) {
   const r = D().room;
   return `<div class="head"><div class="top"><button class="rname" id="h-name">${esc(r.name)}</button>
     <div class="tools">${store.isDemo(S.code) ? '<button id="h-mine" class="demotag">예시 방 · 내 방 만들기</button>' : ''}<button id="h-invite">초대 링크</button></div></div>
-    <div class="tabs"><button data-t="" class="${tab === 'money' ? 'on' : ''}">돈 탕진</button><button data-t="cart" class="${tab === 'cart' ? 'on' : ''}">사말까</button>
+    <div class="tabs"><button data-t="" class="${tab === 'cart' ? 'on' : ''}">사말까</button><button data-t="money" class="${tab === 'money' ? 'on' : ''}">돈 탕진</button>
     ${timeOpen() ? `<button class="badge ${tab === 'time' ? 'on' : ''}" data-t="time">시간 탕진</button>` : ''}</div></div>`;
 }
 export function bindHead() {

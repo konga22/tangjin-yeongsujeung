@@ -3,17 +3,31 @@ import * as R from './remote.js';
 import { S, go, view, D, headHtml, bindHead } from './app.js';
 import { $, esc, won, ago, toast, pickFile, shrink, haptic, todayKey, reduceMotion } from './ui.js';
 import { stampSheet } from './home.js';
+import { maybeTour } from './tutorial.js';
 
 const statusTag = { bought: '샀어요', saved: '참았어요' };
 const JUNK = /존재하지 않|찾을 수 없|삭제된|access denied|not found|^모든 취향|^네이버\+? ?스토어$|^쿠팡!?$|^무신사$/i;
 const hostOf = (u) => { try { const h = new URL(u).hostname.replace(/^(www|m)\./, ''); return /xn--/.test(h) ? '이 쇼핑몰' : h; } catch { return '이 쇼핑몰'; } };
 let pending = null;   // 주소 읽기 실패 때 띄우는 캡처 올리기 칸 {url, title, price, image}
 let loadingUrl = false;
+let upScope = 'room';   // 올릴 곳: 친구끼리만(기본) / 전국에도(익명)
 
-export async function cartRoute() {
+// 사말까 안에서 친구끼리 ↔ 전국
+const subHtml = (on) => `<div class="sub2" role="tablist"><button role="tab" data-g="#/" aria-selected="${on === 'room'}">친구끼리</button><button role="tab" data-g="#/all" aria-selected="${on === 'all'}">전국 · 익명</button></div>`;
+const bindSub = () => document.querySelectorAll('.sub2 button').forEach((b) => { b.onclick = () => go(b.dataset.g); });
+
+export async function cartRoute(m, q) {
   if (!S.code) return go('#/start');
   if (!store.data(S.code)) await store.load(S.code);
   drawCart();
+  if (q?.get('up')) toUpload();
+  maybeTour();
+}
+function toUpload() {
+  const up = $('#up'); if (!up) return;
+  if (/up=1/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#/');   // 새로고침해도 다시 끌려가지 않게
+  up.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' });
+  setTimeout(() => { up.scrollIntoView({ block: 'start' }); $('#pu')?.focus({ preventScroll: true }); }, 450);   // 끝까지 안 갔으면 마저
 }
 export function drawCart() {
   const d = D(), carts = [...d.carts].sort((a, b) => b.created_at - a.created_at);
@@ -22,10 +36,15 @@ export function drawCart() {
   const uploadSlide = `<section class="ccard upload" id="up">
     ${n ? '' : '<div class="viewfinder"><i></i><i></i><i></i><i></i>결제 직전 링크 붙여넣기</div><p class="sub">살까 말까 고민인 것을 올려 보세요</p>'}
     ${pending ? fallbackHtml() : ''}
+    <div class="scope" role="radiogroup" aria-label="올릴 곳"><button role="radio" data-s="room" aria-checked="${upScope === 'room'}">친구끼리만</button><button role="radio" data-s="all" aria-checked="${upScope === 'all'}">전국에도 올리기</button></div>
+    <p class="scope-note">${upScope === 'all' ? '전국에는 별명·방 이름 없이 상품만 올라가요. 모르는 사람들이 사라 · 참아만 눌러요.' : '우리 방 친구들만 봐요.'}</p>
     <form class="paste" id="pf"><input class="inp" id="pu" inputmode="url" autocomplete="off" placeholder="사고 싶은 상품 주소 붙여넣기"><button class="go" id="pg" type="submit">${loadingUrl ? '<span class="spin" style="border-color:rgba(255,255,255,.4);border-top-color:#fff"></span>' : '올리기'}</button></form></section>`;
-  view().innerHTML = `<section class="screen">${headHtml('cart')}
-    <div class="cartlist" id="cl">${carts.map((c, i) => cardHtml(c, d, i + 1, n, hint && i === 0)).join('')}${uploadSlide}</div></section>`;
-  bindHead(); bindCart();
+  view().innerHTML = `<section class="screen">${headHtml('cart')}${subHtml('room')}
+    <div class="cartlist" id="cl">${carts.map((c, i) => cardHtml(c, d, i + 1, n, hint && i === 0)).join('')}${uploadSlide}</div>
+    ${n ? '<div class="bottom slim"><button class="big" id="toup">+ 살까 말까 올리기</button></div>' : ''}</section>`;
+  bindHead(); bindSub(); bindCart();
+  $('#toup')?.addEventListener('click', toUpload);
+  document.querySelectorAll('.scope button').forEach((b) => { b.onclick = () => { upScope = b.dataset.s; const v = $('#pu').value; drawCart(); $('#pu').value = v; toUpload(); }; });
   S.popIds = new Set();
   const cl = $('#cl');
   cl.style.scrollBehavior = 'auto';
@@ -43,25 +62,32 @@ function cardHtml(c, d, no, total, hint) {
   const cm = st.filter((s) => s.line).sort((a, b) => b.created_at - a.created_at).slice(0, 2);
   const cnt = (k) => st.filter((s) => s.kind === k).length;
   return `<article class="ccard" data-id="${esc(c.id)}"><a class="img" href="${esc(c.url || '#')}" target="_blank" rel="noopener" style="${c.image ? `background-image:url('${c.image.replace(/'/g, '%27')}')` : ''}">${statusTag[c.status] ? `<span class="tag" data-k="${statusTag[c.status]}">${statusTag[c.status]}</span>` : ''}${cnt('참아') > cnt('사라') ? `<svg class="xmark ${S.popIds.has(c.id) ? 'draw' : ''}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M10 12 C32 28 58 60 90 86 C93 88 94 92 91 93"/><path pathLength="1" d="M88 6 C66 32 36 62 12 90 C9 93 6 91 7 88"/></svg>` : ''}<span class="no">${no} / ${total}</span><span class="pile">${st.map((x) => `<span class="stp lg ${S.popIds.has(c.id) && x.author_id === store.me.uid ? 'pop' : ''}" data-k="${esc(x.kind)}">${esc(x.kind)}</span>`).join('')}</span>${hint ? '<span class="swipe">위로 밀어서 다음 상품</span>' : ''}</a>
-    <div class="ti">${esc(c.title || c.url)}</div><div class="pr">${c.price ? won(c.price) + '원' : '가격 모름'}</div><div class="who">${esc(c.nick)} · ${ago(c.created_at)}</div>
+    <div class="ti">${esc(c.title || c.url)}</div><div class="pr">${c.price ? won(c.price) + '원' : '가격 모름'}</div><div class="who">${esc(c.nick)} · ${ago(c.created_at)}${c.scope === 'all' ? ` · <span class="pubtag">전국 사라 ${c.pub_sara || 0} · 참아 ${c.pub_chama || 0}</span>` : ''}</div>
     ${localStorage.getItem('tj:v1:vsw') ? '' : '<div class="hsw">카드를 옆으로 밀어도 돼요 · 왼쪽 참아 · 오른쪽 사라</div>'}
     <div class="two"><button data-k="사라" class="${mine?.kind === '사라' ? 'on' : ''}">사라${cnt('사라') ? ' ' + cnt('사라') : ''}</button><button data-k="참아" class="${mine?.kind === '참아' ? 'on' : ''}">참아${cnt('참아') ? ' ' + cnt('참아') : ''}</button></div>
     <div class="cm2">${cm.map((s) => `<span><b>${esc(s.nick)}</b> ${esc(s.line)}</span>`).join('')}</div>
     <div class="fieldline"><input maxlength="40" placeholder="한마디" data-line><button data-send>남기기</button></div>
-    ${c.status === 'think' && c.author_id === store.me.uid ? '<div class="decide"><button data-d="bought">샀어요, 영수증으로</button><button data-d="saved">참았어요, 아낀 돈으로</button></div>' : ''}</article>`;
+    ${c.status === 'think' && c.author_id === store.me.uid ? `<div class="decide"><button data-d="bought">샀어요, 영수증으로</button><button data-d="saved">참았어요, 아낀 돈으로</button></div><button class="link pubtoggle" data-pub="${c.scope === 'all' ? 'room' : 'all'}">${c.scope === 'all' ? '전국에서 내리기' : '전국에도 올리기 (익명)'}</button>` : ''}</article>`;
 }
 function bindCart() {
   const d = D();
   $('#pf').onsubmit = async (e) => { e.preventDefault(); const u = $('#pu').value.trim(); if (!u) return; await addByUrl(u); };
   if (pending) {
     $('#fbimg').onclick = async () => { const f = await pickFile(); if (!f) return; try { pending.image = await shrink(f, 1080, 0.8); pending.title = $('#fbt').value; pending.price = $('#fbp').value; drawCart(); } catch { toast('사진을 열 수 없어요'); } };
-    $('#fbok').onclick = async () => { const title = $('#fbt').value.trim(); if (!title) return toast('상품 이름을 적어 주세요'); const p = pending; pending = null; await saveCart({ url: p.url, title, price: +($('#fbp')?.value || p.price || 0) || 0, image: p.image }); };
+    $('#fbok').onclick = async () => { const title = $('#fbt').value.trim(); if (!title) return toast('상품 이름을 적어 주세요'); const p = pending; pending = null; await saveCart({ url: p.url, title, price: +($('#fbp')?.value || p.price || 0) || 0, image: p.image, scope: upScope }); };
   }
   document.querySelectorAll('.ccard[data-id]').forEach((el) => {
     const id = el.dataset.id, c = d.carts.find((x) => x.id === id);
     el.querySelectorAll('.two button').forEach((b) => { b.onclick = async () => { haptic([10, 22, 26]); const line = $('[data-line]', el).value; try { await store.putStamp(S.code, 'cart', id, b.dataset.k, line); } catch { toast('도장을 찍지 못했어요'); } S.popIds.add(id); drawCart(); }; });
     $('[data-send]', el).onclick = async () => { const line = $('[data-line]', el).value.trim(); if (!line) return; const mine = d.stamps.find((s) => s.target_id === id && s.author_id === store.me.uid); if (!mine) return toast('먼저 사라·참아 도장을 찍어 주세요'); try { await store.putStamp(S.code, 'cart', id, mine.kind, line); } catch { toast('남기지 못했어요'); } drawCart(); };
     el.querySelectorAll('[data-d]').forEach((b) => { b.onclick = async () => decide(c, b.dataset.d); });
+    const pt = el.querySelector('[data-pub]');
+    if (pt) pt.onclick = async () => {
+      pt.disabled = true;
+      try { await store.setCartScope(S.code, id, pt.dataset.pub); toast(pt.dataset.pub === 'all' ? '전국 사말까에 이름 없이 올렸어요' : '전국에서 내렸어요'); }
+      catch (e) { toast(/room photo/.test(e.body || '') ? '이 사진은 방 사진이라 전국에 못 올려요. 새로 올릴 때 전국을 골라 주세요' : '바꾸지 못했어요'); }
+      drawCart();
+    };
     bindSwipeVote(el);
   });
 }
@@ -71,7 +97,7 @@ async function decide(c, status) {
     await store.setCartStatus(S.code, c.id, status);
     if (status === 'bought') {
       const dd = D(); store.addItem(S.code, { name: (c.title || '상품').slice(0, 15), amount: c.price || 0, kind: 'spend', photo: c.image }).catch(() => toast('영수증에 못 올렸어요'));
-      S.printItem = dd.items[dd.items.length - 1]; go('#/');
+      S.printItem = dd.items[dd.items.length - 1]; go('#/money');
     } else { toast(`아낀 돈 +${won(c.price || 0)}원`); haptic([20]); drawCart(); }
   } catch { toast('바꾸지 못했어요'); drawCart(); }
 }
@@ -91,12 +117,63 @@ async function addByUrl(raw) {
     if (JUNK.test(o.title || '')) o.title = o.image = null;   // 상품이 아니라 첫 화면·오류 문구가 온 경우
     if (!o.title) { pending = { url: u, title: '', price: '', image: null, msg: `${hostOf(u)} 쪽은 상품 정보를 못 읽었어요. 상품 화면을 캡처해 올려 주세요.` }; return drawCart(); }
     if (!(+o.price > 0)) { pending = { url: u, title: o.title, price: '', image: o.image || null, msg: '가격은 못 읽었어요. 가격만 적어 주세요.' }; return drawCart(); }   // 가격이 비면 손으로 입력
-    await saveCart({ url: u, title: o.title, price: +o.price, image: o.image || null });
+    await saveCart({ url: u, title: o.title, price: +o.price, image: o.image || null, scope: upScope });
   } catch (e) { loadingUrl = false; pending = { url: u, title: '', price: '', image: null, msg: e.message === 'no og' ? '이 방에서는 주소로 상품을 못 읽어요. 캡처로 올려 주세요.' : `${hostOf(u)} 쪽은 상품 읽기가 막혀 있어요. 상품 화면을 캡처해 올려 주세요.` }; drawCart(); }
 }
 async function saveCart(c) {
-  try { await store.addCart(S.code, c); haptic([12]); } catch { toast('올리지 못했어요. 다시 해 주세요'); }
+  try { const r = await store.addCart(S.code, c); haptic([12]); if (r.pubFail) toast('친구끼리는 올렸는데 전국에는 못 올렸어요. 카드 아래에서 다시 올려 주세요'); else if (c.scope === 'all') toast('친구끼리 + 전국(익명)에 올렸어요'); }
+  catch { toast('올리지 못했어요. 다시 해 주세요'); }
+  upScope = 'room';   // 다음 글은 다시 친구끼리가 기본
   drawCart(); const cl = $('#cl'); cl && (cl.scrollTop = 0);
+}
+
+/* ---------- 전국 사말까(익명) ---------- */
+// 모르는 사람들 글: 별명·방 없이 상품·가격·시간만. 투표는 사라/참아 한 표(다시 누르면 취소), 신고 3번이면 숨김
+let pubList = null, pubBusy = false;
+export async function publicRoute() {
+  if (!S.code) return go('#/start');
+  if (!store.data(S.code)) await store.load(S.code);
+  pubList = null; drawPublic();
+  try { pubList = await store.publicFeed(); } catch { pubList = 'err'; }
+  if (location.hash === '#/all') drawPublic();
+}
+function pcardHtml(p) {
+  const tot = p.sara + p.chama, sp = tot ? Math.round((p.sara / tot) * 100) : 50;
+  return `<article class="ccard pcard" data-id="${esc(p.id)}"><a class="img" href="${esc(p.url || '#')}" target="_blank" rel="noopener noreferrer" style="${p.image ? `background-image:url('${String(p.image).replace(/'/g, '%27')}')` : ''}">${p.image ? '' : '<span class="noimg">사진 없음</span>'}<span class="no">${esc(hostOf(p.url))}</span></a>
+    <div class="ti">${esc(p.title)}</div><div class="pr">${p.price ? won(p.price) + '원' : '가격 모름'}</div><div class="who">익명 · ${ago(p.created_at)}${p.mine ? ' · <b>내 글</b>' : ''}</div>
+    <div class="ratio" aria-label="사라 ${p.sara}표, 참아 ${p.chama}표"><i style="width:${sp}%"></i></div><div class="ratio-l"><span>사라 ${p.sara}</span><span>참아 ${p.chama}</span></div>
+    ${p.mine ? '<p class="sub mine-note">내 글에는 투표할 수 없어요. 친구끼리 탭에서 내릴 수 있어요.</p>' : `<div class="two"><button data-k="사라" class="${p.my === '사라' ? 'on' : ''}">사라</button><button data-k="참아" class="${p.my === '참아' ? 'on' : ''}">참아</button></div>
+    <button class="link report" data-r>이상한 글 신고</button>`}</article>`;
+}
+function drawPublic() {
+  const list = Array.isArray(pubList) ? pubList : [];
+  const body = pubList === null ? '<div class="pubwait"><span class="spin"></span></div>'
+    : pubList === 'err' ? '<div class="empty-msg"><p>전국 사말까를 못 불러왔어요</p><button class="link" id="pre">다시 불러오기</button></div>'
+    : list.length ? list.map(pcardHtml).join('') : '<div class="empty-msg"><p>아직 전국에 올라온 게 없어요</p></div>';
+  view().innerHTML = `<section class="screen">${headHtml('cart')}${subHtml('all')}<div class="cartlist" id="cl">${body}</div>
+    <div class="bottom slim"><button class="big" id="toup">+ 나도 전국에 물어보기</button></div></section>`;
+  bindHead(); bindSub();
+  $('#toup').onclick = () => { upScope = 'all'; go('#/?up=1'); };
+  $('#pre')?.addEventListener('click', () => publicRoute());
+  document.querySelectorAll('.pcard').forEach((el) => {
+    const p = list.find((x) => x.id === el.dataset.id); if (!p) return;
+    el.querySelectorAll('.two [data-k]').forEach((b) => { b.onclick = async () => {
+      if (pubBusy) return; pubBusy = true; haptic([10, 22, 26]);
+      const k = b.dataset.k, prev = { my: p.my, sara: p.sara, chama: p.chama };
+      if (p.my) p[p.my === '사라' ? 'sara' : 'chama']--;          // 먼저 화면에 반영
+      p.my = p.my === k ? null : k; if (p.my) p[k === '사라' ? 'sara' : 'chama']++;
+      const keep = $('#cl').scrollTop; drawPublic(); $('#cl').scrollTop = keep;
+      try { const r = await store.publicVote(p.id, k); if (r) Object.assign(p, { sara: +r.sara, chama: +r.chama, my: r.my }); }
+      catch { Object.assign(p, prev); toast('투표하지 못했어요'); }
+      pubBusy = false; const k2 = $('#cl')?.scrollTop; if (location.hash === '#/all') { drawPublic(); $('#cl').scrollTop = k2; }
+    }; });
+    const rp = el.querySelector('[data-r]');
+    if (rp) rp.onclick = async () => {
+      if (!confirm('이 글을 신고할까요? 신고가 3번 쌓이면 전국 목록에서 사라져요.')) return;
+      try { await store.publicReport(p.id); toast('신고했어요. 이 글은 이제 안 보여요'); } catch { toast('신고하지 못했어요'); return; }
+      pubList = pubList.filter((x) => x.id !== p.id); drawPublic();
+    };
+  });
 }
 
 /* ---------- 시간 탕진 ---------- */

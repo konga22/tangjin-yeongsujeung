@@ -17,7 +17,7 @@ export function stageRoute() {
     <ul class="stage-list">${STAGE.map((r) => `<li>${esc(r[0])} · ${won(r[1])}원</li>`).join('')}</ul>
     <button class="big" id="go">이 방 만들고 채우기</button>
     <button class="link" id="back">돌아가기</button></section>`;
-  $('#back').onclick = () => history.length > 1 ? history.back() : go('#/');
+  $('#back').onclick = () => history.length > 1 ? history.back() : go('#/money');
   $('#go').onclick = async (e) => {
     loading();
     try {
@@ -25,7 +25,7 @@ export function stageRoute() {
       S.code = code; S.news = null;
       const remote = store.isRemote(code);
       for (const [name, amount, ch, hue] of STAGE) await store.addItem(code, { name, amount, photo: remote ? null : fakePhoto(ch, hue) });
-      toast(`${STAGE.length}건 넣었어요. 이제 직접 찍어 보세요`); go('#/');
+      toast(`${STAGE.length}건 넣었어요. 이제 직접 찍어 보세요`); go('#/money');
     } catch (err) { fail(err); }
   };
 }

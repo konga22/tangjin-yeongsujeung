@@ -86,7 +86,7 @@ export async function cardRoute() {
   view().innerHTML = `<section class="screen cardscr"><div class="addtop"><h1>월말 공동 영수증</h1><button class="x" id="x" aria-label="닫기">×</button></div>
     <div class="cardwrap"><canvas id="cardcv"></canvas></div>
     <div class="foot"><button class="big alt" id="cap">문구 복사</button><button class="big" id="save">이미지로 저장</button></div></section>`;
-  $('#x').onclick = () => go('#/');
+  $('#x').onclick = () => go('#/money');
   const cv = $('#cardcv'); const c = await drawCard(cv, d);
   $('#cap').onclick = async () => { const t = `${c.caption}\n${inviteLink(d.room.code)}`; try { await navigator.clipboard.writeText(t); toast('문구와 주소를 복사했어요'); } catch { prompt('복사해서 쓰세요', t); } };
   $('#save').onclick = async () => {
