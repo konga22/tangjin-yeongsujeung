@@ -1,6 +1,6 @@
 import { maybeTour, showTour } from './tutorial.js';
 import * as store from './store.js';
-import { S, go, render, view, D, headHtml, bindHead, copyInvite, loading } from './app.js';
+import { S, go, render, view, D, headHtml, bindHead, copyInvite, loading, people } from './app.js';
 import { $, esc, won, dlabel, dkey, todayKey, ago, sheet, toast, banner, haptic, reduceMotion, closeSheet } from './ui.js';
 
 const coinHtml = (n) => Array.from({ length: Math.min(n, 3) }, () => '<i class="coin"></i>').join('') + (n > 3 ? n : '');
@@ -103,12 +103,34 @@ function detailSheet(id) {
   stampSheet('item', it, head, it.photo);
 }
 
+// 방 고르기 시트(위 방 이름 알약을 누르면): 이 방 멤버 · 내 방 목록(눌러 바꾸기) · 새 방 만들기 · 방 이름·설정.
+export function roomSheet() {
+  const d = D(), r = d.room, ppl = people(d), demo = store.isDemo(S.code);
+  const mine = store.rooms().map((x) => x.code).filter((c) => !store.isDemo(c));
+  const list = (demo ? ['DEMO', 'DEMO2', 'DEMO3'] : []).concat(mine.filter((c) => c !== S.code)).concat(!demo && S.code ? [S.code] : []);
+  const uniq = [...new Set(list)];
+  const nameOf = (c) => store.data(c)?.room.name || ({ DEMO: '자취 4인방', DEMO2: '동전방', DEMO3: '둘만' }[c]) || `방 ${c}`;
+  const sumOf = (c) => { const x = store.data(c); if (!x) return ''; const n = people(x).length; return `${n}명`; };
+  sheet(`<h2>${esc(r.name)}</h2>
+    <p class="rs-t">이 방 멤버 ${ppl.length}명</p>
+    <div class="rs-ppl">${ppl.map((p) => `<span><i>${esc(Array.from(p.nick)[0] || '?')}</i>${esc(p.nick)}${p.id === store.me.uid ? ' (나)' : ''}</span>`).join('')}<button class="rs-inv" id="rs-inv">+ 초대</button></div>
+    <p class="rs-t">${demo ? '예시 방' : '내 방'}</p>
+    <div class="rs-rooms">${uniq.map((c) => `<button data-room="${esc(c)}" class="${c === S.code ? 'on' : ''}"><b>${esc(nameOf(c))}</b><small>${c === S.code ? '지금 방' : sumOf(c)}</small>${c === S.code ? '<span class="ck" aria-hidden="true">✓</span>' : ''}</button>`).join('')}</div>
+    <button class="big" id="rs-new" style="margin-top:14px">+ ${demo ? '내 방 만들기' : '새 방 만들기'}</button>
+    <button class="link rs-set" id="rs-set">방 이름 · 별명 · 설정</button>`, (box, close) => {
+    $('#rs-inv', box).onclick = () => { close(); copyInvite(); };
+    $('#rs-new', box).onclick = () => { close(); go('#/start?new=1'); };
+    $('#rs-set', box).onclick = () => { close(); setTimeout(settingsSheet, 220); };
+    box.querySelectorAll('[data-room]').forEach((b) => { b.onclick = async () => { const c = b.dataset.room; close(); if (c === S.code) return; loading(); try { await store.load(c); } catch { toast('방을 열지 못했어요'); return render(); } store.setCurrent(c); S.code = c; S.news = null; S.shownTotal = undefined; go('#/'); }; });
+  });
+}
+
 export function settingsSheet() {
   const d = D(), r = d.room, owner = r.owner_id === store.me.uid;   // 방 이름·스위치는 방장만
   sheet(`<h2>${esc(r.name)}</h2>
     ${owner ? `<div class="field"><input id="rn" maxlength="14" value="${esc(r.name)}" aria-label="방 이름"><button class="send" id="rns">바꾸기</button></div>` : ''}
     <div class="field"><input id="nn" maxlength="10" value="${esc(store.me.nick)}" aria-label="내 별명"><button class="send" id="nns">내 별명</button></div>
-    ${owner ? `<div class="setrow"><span>시연용으로 시간 탕진 지금 열기</span><button class="switch ${r.show_time ? 'on' : ''}" id="sw" aria-label="시간 탕진 열기"></button></div>` : ''}
+    ${owner ? `<div class="setrow"><span>시연용: 시간 탕진을 밤 상태로 보기</span><button class="switch ${r.show_time ? 'on' : ''}" id="sw" aria-label="시간 탕진 열기"></button></div>` : ''}
     <div class="setrow"><span>초대 링크 복사</span><button class="link" id="inv">복사</button></div>
     ${store.isDemo(S.code) ? '<div class="setrow"><span>예시 방 바꿔 보기</span><span class="demos">' + [['DEMO', '4인방'], ['DEMO2', '동전방'], ['DEMO3', '둘만']].map(([c, n]) => `<button class="link ${c === S.code ? 'on' : ''}" data-demo="${c}">${n}</button>`).join('') + '</span></div><div class="setrow"><span>예시 방 처음으로 되돌리기</span><button class="link" id="rst">되돌리기</button></div>' : ''}
     <div class="setrow"><span>카드 쓰면 바로 찍기<small>결제 문자로 금액·가게 채우기</small></span><button class="link" id="auto">설정법</button></div>

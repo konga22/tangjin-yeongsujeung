@@ -1,6 +1,6 @@
 import * as store from './store.js';
 import * as R from './remote.js';
-import { S, go, view, D, headHtml, bindHead } from './app.js';
+import { S, go, view, D, headHtml, bindHead, timeOpen  } from './app.js';
 import { $, esc, won, ago, toast, pickFile, shrink, haptic, todayKey, reduceMotion, cut } from './ui.js';
 import { stampSheet } from './home.js';
 import { maybeTour } from './tutorial.js';
@@ -39,8 +39,8 @@ export function drawCart() {
     <div class="scope" role="radiogroup" aria-label="올릴 곳"><button role="radio" data-s="room" aria-checked="${upScope === 'room'}">친구끼리만</button><button role="radio" data-s="all" aria-checked="${upScope === 'all'}">전국에도 올리기</button></div>
     <p class="scope-note">${upScope === 'all' ? '전국에는 별명·방 이름 없이 상품만 올라가요. 모르는 사람들이 사라 · 참아만 눌러요.' : '우리 방 친구들만 봐요.'}</p>
     <form class="paste" id="pf"><input class="inp" id="pu" inputmode="url" autocomplete="off" placeholder="사고 싶은 상품 주소 붙여넣기"><button class="go" id="pg" type="submit">${loadingUrl ? '<span class="spin" style="border-color:rgba(255,255,255,.4);border-top-color:#fff"></span>' : '올리기'}</button></form></section>`;
-  view().innerHTML = `<section class="screen">${headHtml('cart')}${subHtml('room')}
-    <div class="cartlist" id="cl">${carts.map((c, i) => cardHtml(c, d, i + 1, n, hint && i === 0)).join('')}${uploadSlide}</div>
+  view().innerHTML = `<section class="screen">${headHtml('cart')}<div class="cwrap">${subHtml('room')}
+    <div class="cartlist" id="cl">${carts.map((c, i) => cardHtml(c, d, i + 1, n, hint && i === 0)).join('')}${uploadSlide}</div></div>
     ${n ? '<div class="bottom slim"><button class="big" id="toup">+ 살까 말까 올리기</button></div>' : ''}</section>`;
   bindHead(); bindSub(); bindCart();
   $('#toup')?.addEventListener('click', toUpload);
@@ -150,7 +150,7 @@ function drawPublic() {
   const body = pubList === null ? '<div class="pubwait"><span class="spin"></span></div>'
     : pubList === 'err' ? '<div class="empty-msg"><p>전국 사말까를 못 불러왔어요</p><button class="link" id="pre">다시 불러오기</button></div>'
     : list.length ? list.map(pcardHtml).join('') : '<div class="empty-msg"><p>아직 전국에 올라온 게 없어요</p></div>';
-  view().innerHTML = `<section class="screen">${headHtml('cart')}${subHtml('all')}<div class="cartlist" id="cl">${body}</div>
+  view().innerHTML = `<section class="screen">${headHtml('cart')}<div class="cwrap">${subHtml('all')}<div class="cartlist" id="cl">${body}</div></div>
     <div class="bottom slim"><button class="big" id="toup">+ 나도 전국에 물어보기</button></div></section>`;
   bindHead(); bindSub();
   $('#toup').onclick = () => { upScope = 'all'; go('#/?up=1'); };
@@ -184,7 +184,9 @@ export async function timeRoute() {
 }
 export function drawTime() {
   const d = D(), list = [...d.times].sort((a, b) => b.created_at - a.created_at);
-  view().innerHTML = `<section class="screen">${headHtml('time')}
+  const left = () => { const n = new Date(), t = new Date(n); t.setHours(22, 0, 0, 0); const m = Math.max(0, Math.round((t - n) / 60000)); return `${Math.floor(m / 60)}시간 ${m % 60}분`; };
+  const note = timeOpen() ? '<p class="tnote on"><i class="led"></i>지금 열렸어요 · 오늘 하루 스크린타임을 올리고 서로 도장을 찍어요</p>' : `<p class="tnote">오늘 밤 10시 결산까지 ${left()} · 미리 올려도 돼요</p>`;
+  view().innerHTML = `<section class="screen">${headHtml('time')}${note}
     <div class="paste"><button class="big" id="tup" style="height:48px;font-size:15px">스크린타임 캡처 올리기</button></div>
     <div class="cartlist">${list.map((t) => { const st = store.stampsOf(d, t.id), cm = st.filter((s) => s.line).sort((a, b) => b.created_at - a.created_at)[0]; return `<article class="tcard" data-id="${esc(t.id)}"><div class="shot" style="background-image:url('${t.image.replace(/'/g, '%27')}')"></div><div class="who">${esc(t.date)} · ${esc(t.nick)}</div><div class="who" style="color:var(--ink)">${st.length ? `<span class="stp" data-k="미쳤냐">미쳤냐${st.length > 1 ? `<i>${st.length}</i>` : ''}</span> ` : ''}${cm ? esc(cm.nick) + ' · ' + esc(cm.line) : ''}</div></article>`; }).join('') || '<div class="empty-msg">오늘 밤 스크린타임을 올려 보세요</div>'}</div></section>`;
   bindHead();
