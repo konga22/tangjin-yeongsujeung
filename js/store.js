@@ -2,7 +2,7 @@
 import { config } from './config.js';
 import * as R from './remote.js';
 import { seedDemo, SEED_V } from './seed.js';
-import { autoNick } from './ui.js';
+import { autoNick, cut } from './ui.js';
 
 const K = { uid: 'tj:v1:uid', nick: 'tj:v1:nick', rooms: 'tj:v1:rooms', cur: 'tj:v1:cur', seen: 'tj:v1:seen:' };
 const ls = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } } };
@@ -13,7 +13,7 @@ let localUid = ls.get(K.uid, null); if (!localUid) { localUid = 'u_' + rid().sli
 let active = null;   // 지금 보고 있는 방 코드. 서버 방이면 내 번호는 서버가 정한 값(auth.uid), 이 기기 방이면 이 기기 번호
 export const me = { get uid() { return active && isRemote(active) && R.userId() ? R.userId() : localUid; }, nick: ls.get(K.nick, null) };
 if (!me.nick) { me.nick = autoNick(); ls.set(K.nick, me.nick); }
-export const setNick = (n) => { me.nick = n.trim().slice(0, 12) || me.nick; ls.set(K.nick, me.nick); };
+export const setNick = (n) => { me.nick = cut(n.trim(), 12) || me.nick; ls.set(K.nick, me.nick); };
 
 export let remoteOn = false;           // 서버 쓸 수 있는지(시작할 때 한 번 본다)
 export const initStore = async () => { remoteOn = await R.probe(); return remoteOn; };
@@ -105,7 +105,7 @@ export async function addTime(code, { image, date }) {
 // 한 사람이 한 대상에 도장 하나(바꾸기 가능). line은 한 줄 댓글.
 export async function putStamp(code, target_type, target_id, kind, line = '') {
   const d = cache[code]; const old = d.stamps.find((s) => s.target_id === target_id && s.author_id === me.uid);
-  const s = { target_type, target_id, author_id: me.uid, nick: me.nick, kind, line: line.slice(0, 60), created_at: Date.now() };
+  const s = { target_type, target_id, author_id: me.uid, nick: me.nick, kind, line: cut(line, 60), created_at: Date.now() };
   d.stamps = d.stamps.filter((x) => x !== old); d.stamps.push(s);
   try { if (isRemote(code)) await R.rpc('tangjin_stamp', { p_code: code, p_nick: me.nick, p_type: target_type, p_target: target_id, p_kind: kind, p_line: s.line }); else lput(code, d); }
   catch (e) { d.stamps = d.stamps.filter((x) => x !== s); if (old) d.stamps.push(old); throw e; }

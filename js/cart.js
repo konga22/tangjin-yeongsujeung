@@ -1,7 +1,7 @@
 import * as store from './store.js';
 import * as R from './remote.js';
 import { S, go, view, D, headHtml, bindHead } from './app.js';
-import { $, esc, won, ago, toast, pickFile, shrink, haptic, todayKey } from './ui.js';
+import { $, esc, won, ago, toast, pickFile, shrink, haptic, todayKey, cut } from './ui.js';
 import { stampSheet } from './home.js';
 
 const statusTag = { bought: '샀어요', saved: '참았어요' };
@@ -68,7 +68,7 @@ async function decide(c, status) {
   try {
     await store.setCartStatus(S.code, c.id, status);
     if (status === 'bought') {
-      const dd = D(); store.addItem(S.code, { name: (c.title || '상품').slice(0, 15), amount: c.price || 0, kind: 'spend', photo: c.image }).catch(() => toast('영수증에 못 올렸어요'));
+      const dd = D(); store.addItem(S.code, { name: cut(c.title || '상품', 15), amount: c.price || 0, kind: 'spend', photo: c.image }).catch(() => toast('영수증에 못 올렸어요'));
       S.printItem = dd.items[dd.items.length - 1]; go('#/');
     } else { toast(`아낀 돈 +${won(c.price || 0)}원`); haptic([20]); drawCart(); }
   } catch { toast('바꾸지 못했어요'); drawCart(); }
