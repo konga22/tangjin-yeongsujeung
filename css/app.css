@@ -262,6 +262,9 @@ h1 { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
 @keyframes hit { 0% { transform: scale(1.7) rotate(calc(var(--r) - 9deg)); opacity: 0; } 55% { transform: scale(.93) rotate(var(--r)); opacity: 1; } 100% { transform: scale(1) rotate(var(--r)); } }
 .pile { position: absolute; left: 10px; right: 10px; bottom: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; pointer-events: none; }
 .pile .stp[data-k="미쳤냐"], .pile .stp[data-k="참아"], .pile .stp[data-k="샀어요"], .pile .stp[data-k="참았어요"] { background-color: rgba(251, 251, 248, .88); }
+/* 사진 위 도장: 곱하기 섞기를 끄고 흰 종이 바탕을 깔아 어두운 사진에서도 읽히게 */
+.pile .stp.lg[data-k] { mix-blend-mode: normal; }
+.pile .stp.lg:is([data-k="참아"],[data-k="미쳤냐"],[data-k="샀어요"],[data-k="참았어요"]) { background-color: rgba(251, 251, 248, .94); box-shadow: 0 1px 6px rgba(0, 0, 0, .35); }
 .ccard .swipe { bottom: auto; top: 44px; }
 .ccard .cm2 { gap: 6px; }
 .ccard .cm2 span { align-self: flex-start; max-width: 92%; font-size: 14px; border-bottom: 1.5px dashed rgba(25, 31, 40, .35); padding: 2px 2px; }
@@ -338,3 +341,8 @@ h1 { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
 .head .tools .demotag { color: var(--accent); font-weight: 700; }
 .setrow .demos { display: flex; gap: 14px; }
 .setrow .demos .link.on { font-weight: 800; color: var(--ink); }
+
+/* 사진 위에 얹는 도장(사말까 카드 아래쪽 더미·상태 표)은 곱하기 섞기를 끄고 종이색 바탕을 거의 불투명하게(어두운 사진 위에서 빨간 글씨가 묻히던 것) */
+.ccard .pile .stp[data-k], .ccard .img .tag[data-k] { mix-blend-mode: normal; }
+.pile .stp[data-k="미쳤냐"], .pile .stp[data-k="참아"], .pile .stp[data-k="샀어요"], .pile .stp[data-k="참았어요"],
+.ccard .tag[data-k="샀어요"], .ccard .tag[data-k="참았어요"] { background-color: rgba(251, 251, 248, .95); }
