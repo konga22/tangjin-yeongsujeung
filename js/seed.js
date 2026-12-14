@@ -131,3 +131,19 @@ function timeShot(who, lines) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="1066"><rect width="600" height="1066" fill="#f4f5f7"/><text x="30" y="80" font-size="34" font-weight="700" font-family="sans-serif">스크린 타임 · ${who}</text>${rows}</svg>`;
   return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
 }
+
+// 전국 사말까 예시(이 기기 시연용). 서버 예시는 supabase/migrations/20261215010000_tangjin_public_cart.sql 에 같은 글이 있다.
+export const PUB_V = 1;
+export function seedPublic(ready = new Set()) {
+  const now = Date.now(), H = 3600000;
+  const ph = (k, ch, hue) => (ready.has(k) ? `img/mock/${k}.jpg` : fakePhoto(ch, hue));
+  return [
+    ['https://www.musinsa.com/', 'hoodie', '후', 20, '오버핏 기모 후드 (차콜)', 59000, 7 * 24 + 1, 19, 2],
+    ['https://www.coupang.com/', 'keyboard', '키', 210, '저소음 무선 키보드', 89000, 4 * 24 + 2, 22, 5],
+    ['https://ohou.se/', 'cushion', '빈', 40, '거실 빈백 쿠션 대형', 129000, 3 * 24 + 3, 9, 27],
+    ['https://www.29cm.co.kr/', 'earcase', '케', 330, '실리콘 이어폰 케이스', 19000, 2 * 24 + 4, 31, 4],
+    ['https://www.coupang.com/', 'lamp', '등', 50, '침대 옆 무드등', 34000, 24 + 5, 12, 14],
+    ['https://www.musinsa.com/', 'sneakers', '운', 150, '흰색 로우탑 운동화 2켤레째', 79000, 6, 6, 33],
+    ['https://www.oliveyoung.co.kr/', 'shopbag', '올', 120, '올영 세일 장바구니 통째로', 146000, 2, 3, 41],
+  ].map(([url, k, ch, hue, title, price, ago, sara, chama], i) => ({ id: 'pub' + (i + 1), url, image: ph(k, ch, hue), title, price, status: 'think', created_at: now - ago * H, sara, chama, mine: false }));
+}

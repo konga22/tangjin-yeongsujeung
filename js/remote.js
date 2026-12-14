@@ -31,10 +31,11 @@ export async function rpc(fn, args = {}, ms = 10000, anon = false) {
 // 서버가 켜져 있고 이 앱의 함수가 적용됐고 익명 로그인이 되는지 한 번 본다
 export async function probe() { if (!configured) return false; try { if ((await rpc('tangjin_ping', {}, 4000, true)) !== true) return false; await auth(); return !!userId(); } catch { return false; } }
 
-export async function uploadPhoto(code, dataUrl) {
+// folder: 방 코드(방 안 사진) 또는 'pub'(전국 사말까 사진: 경로에 방 코드가 남지 않게)
+export async function uploadPhoto(folder, dataUrl) {
   await auth();
   const blob = await (await fetch(dataUrl)).blob();
-  const path = `${code}/${crypto.randomUUID()}.jpg`;
+  const path = `${folder}/${crypto.randomUUID()}.jpg`;
   const r = await fetch(`${URL_}/storage/v1/object/tangjin-photos/${path}`, { method: 'POST', headers: { apikey: KEY, Authorization: `Bearer ${session?.access_token || KEY}`, 'Content-Type': 'image/jpeg', 'x-upsert': 'false' }, body: blob, signal: to(30000) });
   if (!r.ok) throw new Error('사진 올리기 실패 ' + r.status);
   return `${URL_}/storage/v1/object/public/tangjin-photos/${path}`;

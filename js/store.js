@@ -1,7 +1,7 @@
 // 저장소: 방마다 이 기기(localStorage) 또는 Supabase 중 한 곳에 둔다. 화면은 같은 함수만 부른다.
 import { config } from './config.js';
 import * as R from './remote.js';
-import { seedDemo, SEED_V } from './seed.js';
+import { seedDemo, SEED_V, seedPublic, PUB_V } from './seed.js';
 import { autoNick } from './ui.js';
 
 const K = { uid: 'tj:v1:uid', nick: 'tj:v1:nick', rooms: 'tj:v1:rooms', cur: 'tj:v1:cur', seen: 'tj:v1:seen:' };
@@ -65,7 +65,7 @@ export async function joinRoom(code) {   // 초대 링크로 들어온 사람을
   const remote = isRemote(code); rememberRoom(code, remote); setCurrent(code);
   if (remote) { try { await R.rpc('tangjin_join', { p_code: code, p_nick: me.nick }); } catch {} }
 }
-async function photoUrl(code, p) { return p && p.startsWith('data:') && isRemote(code) ? await R.uploadPhoto(code, p) : p; }
+async function photoUrl(code, p, folder = code) { return p && p.startsWith('data:') && isRemote(code) ? await R.uploadPhoto(folder, p) : p; }
 
 export async function addItem(code, { name, amount, kind = 'spend', photo = null }) {
   const it = { id: 'tmp_' + rid(), author_id: me.uid, nick: me.nick, name, amount, kind, photo, created_at: Date.now() };
@@ -80,14 +80,48 @@ export async function addItem(code, { name, amount, kind = 'spend', photo = null
   } catch (e) { d.items = d.items.filter((x) => x !== it); throw e; }
   return it;
 }
-export async function addCart(code, { url, title, price, image }) {
-  const c = { id: 'tmp_' + rid(), author_id: me.uid, nick: me.nick, url, title, price, image, status: 'think', created_at: Date.now() };
+// scope: 'room'(친구끼리만) | 'all'(전국에도, 익명). 전국 글 사진은 pub/ 폴더에 올린다(경로에 방 코드가 안 남게)
+export async function addCart(code, { url, title, price, image, scope = 'room' }) {
+  const c = { id: 'tmp_' + rid(), author_id: me.uid, nick: me.nick, url, title, price, image, status: 'think', scope: 'room', pub_sara: 0, pub_chama: 0, created_at: Date.now() };
   const d = cache[code] || (cache[code] = await load(code)); d.carts.push(c);
   try {
-    if (isRemote(code)) { const u = await photoUrl(code, image); Object.assign(c, t(await R.rpc('tangjin_add_cart', { p_code: code, p_nick: me.nick, p_url: url, p_title: title, p_price: price, p_image: u }))); }
+    if (isRemote(code)) { const u = await photoUrl(code, image, scope === 'all' ? 'pub' : code); Object.assign(c, t(await R.rpc('tangjin_add_cart', { p_code: code, p_nick: me.nick, p_url: url, p_title: title, p_price: price, p_image: u }))); }
     else { c.id = 'c_' + rid().slice(0, 8); lput(code, d); }
   } catch (e) { d.carts = d.carts.filter((x) => x !== c); throw e; }
+  if (scope === 'all') { try { await setCartScope(code, c.id, 'all'); } catch { c.pubFail = true; } }   // 전국 올리기가 실패해도 친구끼리 글은 남는다
   return c;
+}
+export async function setCartScope(code, id, scope) {
+  const d = cache[code]; const c = d.carts.find((x) => x.id === id); if (!c) return; const old = c.scope; c.scope = scope;
+  try { if (isRemote(code)) await R.rpc('tangjin_set_cart_scope', { p_code: code, p_id: id, p_scope: scope }); else lput(code, d); } catch (e) { c.scope = old; throw e; }
+}
+
+/* ---------- 전국 사말까(익명) ---------- */
+// 서버 방을 보고 있으면 서버 전국 목록, 시연(이 기기) 방이면 이 기기 예시 목록 + 이 기기 방에서 전국으로 올린 글
+const pubRemote = () => remoteOn && !!active && isRemote(active);
+const PK = 'tj:v1:pub';
+async function localPub() {
+  let p = ls.get(PK, null);
+  if (!p || p.v !== PUB_V) { p = { v: PUB_V, posts: seedPublic(await mockPhotos()), votes: {}, reports: {} }; ls.set(PK, p); }
+  return p;
+}
+export async function publicFeed(before) {
+  if (pubRemote()) return (await R.rpc('tangjin_public_feed', { p_before: before ? new Date(before).toISOString() : null, p_limit: 30 }) || []).map(t);
+  const p = await localPub();
+  const mine = rooms().filter((r) => !r.remote).flatMap((r) => (lget(r.code)?.carts || []).filter((c) => c.scope === 'all' && c.author_id === localUid))
+    .map((c) => ({ id: c.id, title: c.title, price: c.price, url: c.url, image: c.image, status: c.status, created_at: c.created_at, sara: 0, chama: 0, mine: true }));
+  return [...p.posts.filter((x) => !p.reports[x.id]), ...mine].map((x) => {
+    const my = p.votes[x.id] || null;
+    return { ...x, my, sara: x.sara + (my === '사라' ? 1 : 0), chama: x.chama + (my === '참아' ? 1 : 0) };
+  }).sort((a, b) => b.created_at - a.created_at);
+}
+export async function publicVote(id, kind) {
+  if (pubRemote()) return R.rpc('tangjin_public_vote', { p_id: id, p_kind: kind });
+  const p = await localPub(); p.votes[id] = p.votes[id] === kind ? null : kind; ls.set(PK, p); return null;
+}
+export async function publicReport(id) {
+  if (pubRemote()) return R.rpc('tangjin_public_report', { p_id: id });
+  const p = await localPub(); p.reports[id] = true; ls.set(PK, p);
 }
 export async function setCartStatus(code, id, status) {
   const d = cache[code]; const c = d.carts.find((x) => x.id === id); if (!c) return; const old = c.status; c.status = status;
