@@ -17,7 +17,8 @@ input, textarea { font: inherit; color: inherit; }
 
 /* 위쪽 알림 띠(아이폰용 손맛) */
 #banner { position: absolute; left: 12px; right: 12px; top: 8px; z-index: 60; transform: translateY(-120%); background: var(--ink); color: #fff; border-radius: 6px; padding: 11px 14px; font-size: 14px; font-weight: 600; transition: transform .28s var(--ease); pointer-events: none; }
-#banner.on { transform: translateY(0); }
+#banner:not(.on) { visibility: hidden; transform: translateY(calc(-100% - 12px)); transition: transform .28s var(--ease), visibility 0s linear .28s; }   /* 숨었을 때 아래 4px가 위에 줄로 비치던 것 */
+#banner.on { transform: translateY(0); visibility: visible; transition: transform .28s var(--ease), visibility 0s; }
 #toast { position: absolute; left: 50%; bottom: 100px; z-index: 70; transform: translate(-50%, 12px); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s var(--ease); max-width: 88%; text-align: center; }
 #toast.on { opacity: 1; transform: translate(-50%, 0); }
 #haptic { position: absolute; left: -99px; top: 0; opacity: 0; pointer-events: none; }
