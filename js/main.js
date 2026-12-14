@@ -14,7 +14,10 @@ routes.push([/^\/r\/([A-Za-z0-9]+)$/, inviteRoute], [/^\/start$/, startRoute], [
 (async () => {
   await store.initStore();
   const q = new URLSearchParams(location.search);
-  if (q.get('demo')) { await store.load('DEMO'); store.setCurrent('DEMO'); }
+  const dq = q.get('demo'), dcode = dq ? (dq === '1' || dq === 'DEMO' ? 'DEMO' : 'DEMO' + String(dq).replace(/\D/g, '')) : null;
+  if (dcode && store.isDemo(dcode)) { await store.load(dcode); store.setCurrent(dcode); }
+  // 방이 하나도 없는 첫 방문자(초대 링크로 온 사람 제외)에게는 예시 방을 바로 보여 준다. 내 방은 설정의 '다른 방 만들기'로.
+  else if (!store.rooms().length && !/^#\/(r\/|start)/.test(location.hash) && !q.get('local')) { await store.load('DEMO'); store.setCurrent('DEMO'); }
   S.code = store.current();
   if (S.code && !store.rooms().some((r) => r.code === S.code)) S.code = null;
   window.addEventListener('hashchange', render);

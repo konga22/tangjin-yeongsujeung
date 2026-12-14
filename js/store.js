@@ -1,7 +1,7 @@
 // 저장소: 방마다 이 기기(localStorage) 또는 Supabase 중 한 곳에 둔다. 화면은 같은 함수만 부른다.
 import { config } from './config.js';
 import * as R from './remote.js';
-import { seedDemo } from './seed.js';
+import { seedDemo, SEED_V } from './seed.js';
 import { autoNick } from './ui.js';
 
 const K = { uid: 'tj:v1:uid', nick: 'tj:v1:nick', rooms: 'tj:v1:rooms', cur: 'tj:v1:cur', seen: 'tj:v1:seen:' };
@@ -21,9 +21,10 @@ export const initStore = async () => { remoteOn = await R.probe(); return remote
 /* ---------- 방 목록(기억) ---------- */
 export const rooms = () => ls.get(K.rooms, []);
 const rememberRoom = (code, remote) => { const l = rooms().filter((r) => r.code !== code); l.push({ code, remote }); ls.set(K.rooms, l); };
+export const isDemo = (code) => /^DEMO\d?$/.test(code || '');
 export const current = () => ls.get(K.cur, null);
 export const setCurrent = (code) => { active = code; ls.set(K.cur, code); };
-export const isRemote = (code) => { const r = rooms().find((x) => x.code === code); return r ? r.remote : (code !== 'DEMO' && remoteOn); };
+export const isRemote = (code) => { const r = rooms().find((x) => x.code === code); return r ? r.remote : (!isDemo(code) && remoteOn); };
 
 /* ---------- 이 기기 저장 ---------- */
 const lkey = (code) => 'tj:v1:room:' + code;
@@ -31,13 +32,15 @@ const lget = (code) => ls.get(lkey(code), null);
 const lput = (code, d) => { if (!ls.set(lkey(code), d)) throw new Error('이 기기 저장 공간이 가득 찼어요'); };
 
 /* ---------- 읽기(캐시) ---------- */
+// 목데이터 사진: img/mock/index.json 에 적힌 파일만 쓴다(없으면 글자 그림). 못 읽으면 빈 목록.
+async function mockPhotos() { try { const r = await fetch('img/mock/index.json', { cache: 'no-cache' }); return r.ok ? new Set(await r.json()) : new Set(); } catch { return new Set(); } }
 const cache = {};
 export const data = (code) => cache[code] || null;
 export async function load(code) {
   active = code;
   if (!isRemote(code)) {
     let d = lget(code);
-    if (!d && code === 'DEMO') { d = seedDemo(me.uid, me.nick); lput('DEMO', d); rememberRoom('DEMO', false); }
+    if (isDemo(code) && (!d || d.v !== SEED_V)) { d = seedDemo(code, me.uid, me.nick, await mockPhotos()); lput(code, d); rememberRoom(code, false); }
     if (!d) return null;
     return (cache[code] = d);
   }

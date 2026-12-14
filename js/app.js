@@ -26,13 +26,14 @@ export const timeOpen = () => isNight() || !!D()?.room.show_time;
 export function headHtml(tab) {
   const r = D().room;
   return `<div class="head"><div class="top"><button class="rname" id="h-name">${esc(r.name)}</button>
-    <div class="tools"><button id="h-invite">초대 링크</button></div></div>
+    <div class="tools">${store.isDemo(S.code) ? '<button id="h-mine" class="demotag">예시 방 · 내 방 만들기</button>' : ''}<button id="h-invite">초대 링크</button></div></div>
     <div class="tabs"><button data-t="" class="${tab === 'money' ? 'on' : ''}">돈 탕진</button><button data-t="cart" class="${tab === 'cart' ? 'on' : ''}">사말까</button>
     ${timeOpen() ? `<button class="badge ${tab === 'time' ? 'on' : ''}" data-t="time">시간 탕진</button>` : ''}</div></div>`;
 }
 export function bindHead() {
   document.querySelectorAll('.tabs button').forEach((b) => { b.onclick = () => go('#/' + b.dataset.t); });
   $('#h-invite').onclick = () => copyInvite();
+  const mine = $('#h-mine'); if (mine) mine.onclick = () => go('#/start?new=1');
   $('#h-name').onclick = () => import('./home.js').then((m) => m.settingsSheet());
 }
 export async function copyInvite(item) {

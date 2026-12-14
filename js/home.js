@@ -22,7 +22,7 @@ export function rowHtml(it, d, print) {
   const cm = withLine ? `<span class="cm">${esc(withLine.nick)} · ${esc(withLine.line)}</span>` : `<span class="cm">${esc(it.nick)} · ${ago(it.created_at)}</span>`;
   return `<button class="row ${it.kind === 'none' ? 'zero' : ''} ${print ? 'printing' : ''}" data-id="${esc(it.id)}">${th}<div class="nm">${esc(it.name)}</div><div class="am">${amountSpans(it, hide, print)}</div><div class="meta">${stampChips(st, store.me.uid, pop)}${cm}</div></button>`;
 }
-const ratio = (st) => (st.total + st.saved > 0 ? st.total / (st.total + st.saved) : 0);   // 탕진 비중: 쓴 돈 ÷ (쓴 돈 + 아낀 돈)
+const ratio = (st, hide) => { const sv = hide ? Math.round(st.saved / 4500) : st.saved; return st.total + sv > 0 ? st.total / (st.total + sv) : 0; };   // 동전 방은 아낀 돈도 동전 개수(4,500원=1개)로 맞춘다   // 탕진 비중: 쓴 돈 ÷ (쓴 돈 + 아낀 돈)
 function bigNumber(d, st) {
   const hide = d.room.hide_amount;
   return hide ? `<u>${st.total}</u><small>개</small>` : `<u>${won(st.total)}</u><small>원</small>`;
@@ -54,8 +54,8 @@ export function drawHome() {
   const zero = doneToday ? '' : `<button class="zero-line" id="zero">오늘 무지출</button>`;
   view().innerHTML = `<section class="screen">${headHtml('money')}
     <div class="total">${S.news?.length ? `<div class="news">${newsLine()}</div>` : ''}<div class="big-n">${bigNumber(d, st)}</div>
-    <div class="lcd"><i class="led ${ratio(st) >= .8 ? 'hot' : ''}"></i><span>${st.m + 1}월 집계 · ${d.items.filter((i) => i.kind !== 'none').length}건${hide ? ' · 동전' : ''}</span><b>아낀 돈 +${hide ? Math.round(st.saved / 4500) + '개' : won(st.saved) + '원'}</b></div>
-    <div class="seg" role="img" aria-label="탕진 비중 ${Math.round(ratio(st) * 100)}%">${Array.from({ length: 20 }, (_, i) => `<i class="${i < Math.round(ratio(st) * 20) ? (ratio(st) >= .8 ? 'hot' : 'on') : ''}"></i>`).join('')}</div></div>
+    <div class="lcd"><i class="led ${ratio(st, hide) >= .8 ? 'hot' : ''}"></i><span>${st.m + 1}월 집계 · ${d.items.filter((i) => i.kind !== 'none').length}건${hide ? ' · 동전' : ''}</span><b>아낀 돈 +${hide ? Math.round(st.saved / 4500) + '개' : won(st.saved) + '원'}</b></div>
+    <div class="seg" role="img" aria-label="탕진 비중 ${Math.round(ratio(st, hide) * 100)}%">${Array.from({ length: 20 }, (_, i) => `<i class="${i < Math.round(ratio(st, hide) * 20) ? (ratio(st, hide) >= .8 ? 'hot' : 'on') : ''}"></i>`).join('')}</div></div>
     <div class="paperwrap"><div class="paper" id="paper"><div class="tear"></div>${zero}${html || '<div class="empty-msg"><div class="zerotxt">₩0</div><p>오늘 첫 커피부터 찍어 볼까요?</p></div>'}<div class="end"></div></div><button class="cutbar" id="cut"><span>이달 영수증 뽑기</span></button></div>
     <div class="bottom"><button class="big" id="add">+ 방금 쓴 것 찍기</button></div></section>`;
   bindHead(); countUp(st, hide);
@@ -110,7 +110,7 @@ export function settingsSheet() {
     <div class="field"><input id="nn" maxlength="10" value="${esc(store.me.nick)}" aria-label="내 별명"><button class="send" id="nns">내 별명</button></div>
     ${owner ? `<div class="setrow"><span>시연용으로 시간 탕진 지금 열기</span><button class="switch ${r.show_time ? 'on' : ''}" id="sw" aria-label="시간 탕진 열기"></button></div>` : ''}
     <div class="setrow"><span>초대 링크 복사</span><button class="link" id="inv">복사</button></div>
-    ${S.code === 'DEMO' ? '<div class="setrow"><span>시연 방 처음으로 되돌리기</span><button class="link" id="rst">되돌리기</button></div>' : ''}
+    ${store.isDemo(S.code) ? '<div class="setrow"><span>예시 방 바꿔 보기</span><span class="demos">' + [['DEMO', '4인방'], ['DEMO2', '동전방'], ['DEMO3', '둘만']].map(([c, n]) => `<button class="link ${c === S.code ? 'on' : ''}" data-demo="${c}">${n}</button>`).join('') + '</span></div><div class="setrow"><span>예시 방 처음으로 되돌리기</span><button class="link" id="rst">되돌리기</button></div>' : ''}
     <div class="setrow"><span>사용법 다시 보기</span><button class="link" id="howto">보기</button></div>
     <div class="setrow"><span>다른 방 만들기</span><button class="link" id="newroom">만들기</button></div>`, (box, close) => {
     if (owner) $('#rns', box).onclick = async () => { const v = $('#rn', box).value.trim(); if (!v) return; try { await store.updateRoom(S.code, { name: v }); } catch { toast('바꾸지 못했어요'); } close(); drawHome(); };
@@ -119,7 +119,8 @@ export function settingsSheet() {
     $('#inv', box).onclick = () => { close(); copyInvite(); };
     $('#howto', box).onclick = () => { close(); showTour(); };
     $('#newroom', box).onclick = () => { close(); go('#/start?new=1'); };
-    const rst = $('#rst', box); if (rst) rst.onclick = () => { store.resetLocal('DEMO'); S.news = null; close(); go('#/'); location.reload(); };
+    box.querySelectorAll('[data-demo]').forEach((b) => { b.onclick = async () => { const c = b.dataset.demo; close(); loading(); await store.load(c); store.setCurrent(c); S.code = c; S.news = null; S.shownTotal = undefined; go('#/'); }; });
+    const rst = $('#rst', box); if (rst) rst.onclick = () => { store.resetLocal(S.code); S.news = null; close(); go('#/'); location.reload(); };
   });
 }
 
