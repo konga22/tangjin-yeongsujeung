@@ -272,6 +272,10 @@ h1 { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
 .stampbtns button[data-k="ㅇㅈ"], .ccard .two button[data-k="사라"] { font-size: 28px; }
 .stampbtns button[data-k="ㅇㅈ"] { font-size: 40px; }
 .stampbtns button.on, .ccard .two button.on { transform: rotate(var(--r)) scale(1.07); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
+/* 누른 도장: 예전 꽉 찬 빨강(위 .on 규칙)을 끄고 도장 모양 그대로 둔다(빨간 바탕에 빨간 글씨로 안 보이던 것) */
+.stampbtns button.on[data-k], .ccard .two button.on[data-k] { background-color: transparent; color: var(--ink); opacity: 1; }
+.stampbtns button.on[data-k="사라"], .ccard .two button.on[data-k="사라"] { background-color: var(--yellow); }
+.stampbtns button.on:is([data-k="참아"],[data-k="미쳤냐"]), .ccard .two button.on:is([data-k="참아"],[data-k="미쳤냐"]) { color: var(--accent); }
 .stampbtns button:active, .ccard .two button:active, .invite .two button:active { transform: rotate(0) scale(.96); }
 .invite .two { gap: 18px; }
 .invite .two button { height: 76px; font-size: 34px; }
