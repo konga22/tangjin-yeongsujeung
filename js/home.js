@@ -108,7 +108,7 @@ export function settingsSheet() {
     <div class="field"><input id="nn" maxlength="10" value="${esc(store.me.nick)}" aria-label="내 별명"><button class="send" id="nns">내 별명</button></div>
     ${owner ? `<div class="setrow"><span>시연용으로 시간 탕진 지금 열기</span><button class="switch ${r.show_time ? 'on' : ''}" id="sw" aria-label="시간 탕진 열기"></button></div>` : ''}
     <div class="setrow"><span>초대 링크 복사</span><button class="link" id="inv">복사</button></div>
-    ${S.code === 'DEMO' ? '<div class="setrow"><span>시연 방 처음으로 되돌리기</span><button class="link" id="rst">되돌리기</button></div>' : ''}
+    ${store.isDemo(S.code) ? '<div class="setrow"><span>예시 방 바꿔 보기</span><span class="demos">' + [['DEMO', '4인방'], ['DEMO2', '동전방'], ['DEMO3', '둘만']].map(([c, n]) => `<button class="link ${c === S.code ? 'on' : ''}" data-demo="${c}">${n}</button>`).join('') + '</span></div><div class="setrow"><span>예시 방 처음으로 되돌리기</span><button class="link" id="rst">되돌리기</button></div>' : ''}
     <div class="setrow"><span>사용법 다시 보기</span><button class="link" id="howto">보기</button></div>
     <div class="setrow"><span>다른 방 만들기</span><button class="link" id="newroom">만들기</button></div>`, (box, close) => {
     if (owner) $('#rns', box).onclick = async () => { const v = $('#rn', box).value.trim(); if (!v) return; try { await store.updateRoom(S.code, { name: v }); } catch { toast('바꾸지 못했어요'); } close(); drawHome(); };
@@ -117,6 +117,7 @@ export function settingsSheet() {
     $('#inv', box).onclick = () => { close(); copyInvite(); };
     $('#howto', box).onclick = () => { close(); showTour(); };
     $('#newroom', box).onclick = () => { close(); go('#/start?new=1'); };
-    const rst = $('#rst', box); if (rst) rst.onclick = () => { store.resetLocal('DEMO'); S.news = null; close(); go('#/'); location.reload(); };
+    box.querySelectorAll('[data-demo]').forEach((b) => { b.onclick = async () => { const c = b.dataset.demo; close(); loading(); await store.load(c); store.setCurrent(c); S.code = c; S.news = null; go('#/'); }; });
+    const rst = $('#rst', box); if (rst) rst.onclick = () => { store.resetLocal(S.code); S.news = null; close(); go('#/'); location.reload(); };
   });
 }
