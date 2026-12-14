@@ -111,13 +111,15 @@ export function settingsSheet() {
     ${owner ? `<div class="setrow"><span>시연용으로 시간 탕진 지금 열기</span><button class="switch ${r.show_time ? 'on' : ''}" id="sw" aria-label="시간 탕진 열기"></button></div>` : ''}
     <div class="setrow"><span>초대 링크 복사</span><button class="link" id="inv">복사</button></div>
     ${store.isDemo(S.code) ? '<div class="setrow"><span>예시 방 바꿔 보기</span><span class="demos">' + [['DEMO', '4인방'], ['DEMO2', '동전방'], ['DEMO3', '둘만']].map(([c, n]) => `<button class="link ${c === S.code ? 'on' : ''}" data-demo="${c}">${n}</button>`).join('') + '</span></div><div class="setrow"><span>예시 방 처음으로 되돌리기</span><button class="link" id="rst">되돌리기</button></div>' : ''}
+    <div class="setrow"><span>카드 쓰면 바로 찍기<small>결제 문자로 금액·가게 채우기</small></span><button class="link" id="auto">설정법</button></div>
     <div class="setrow"><span>사용법 다시 보기</span><button class="link" id="howto">보기</button></div>
     <div class="setrow"><span>다른 방 만들기</span><button class="link" id="newroom">만들기</button></div>`, (box, close) => {
-    if (owner) $('#rns', box).onclick = async () => { const v = $('#rn', box).value.trim(); if (!v) return; try { await store.updateRoom(S.code, { name: v }); } catch { toast('바꾸지 못했어요'); } close(); drawHome(); };
+    if (owner) $('#rns', box).onclick = async () => { const v = $('#rn', box).value.trim(); if (!v) return; try { await store.updateRoom(S.code, { name: v }); } catch { toast('바꾸지 못했어요'); } close(); render(); };
     $('#nns', box).onclick = () => { store.setNick($('#nn', box).value); toast('별명을 바꿨어요'); };
-    if (owner) $('#sw', box).onclick = async () => { try { await store.updateRoom(S.code, { show_time: !r.show_time }); } catch { toast('바꾸지 못했어요'); } close(); drawHome(); };
+    if (owner) $('#sw', box).onclick = async () => { try { await store.updateRoom(S.code, { show_time: !r.show_time }); } catch { toast('바꾸지 못했어요'); } close(); render(); };
     $('#inv', box).onclick = () => { close(); copyInvite(); };
     $('#howto', box).onclick = () => { close(); showTour(); };
+    $('#auto', box).onclick = () => { close(); setTimeout(autoSheet, 220); };
     $('#newroom', box).onclick = () => { close(); go('#/start?new=1'); };
     box.querySelectorAll('[data-demo]').forEach((b) => { b.onclick = async () => { const c = b.dataset.demo; close(); loading(); await store.load(c); store.setCurrent(c); S.code = c; S.news = null; S.shownTotal = undefined; go('#/'); }; });
     const rst = $('#rst', box); if (rst) rst.onclick = () => { store.resetLocal(S.code); S.news = null; close(); go('#/'); location.reload(); };
@@ -132,4 +134,25 @@ function countUp(st, hide) {
   const t0 = performance.now(), dur = 380, fmt = (n) => (hide ? String(n) : won(n));
   const step = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); u.textContent = fmt(Math.round(from + (to - from) * e)); if (k < 1 && u.isConnected) requestAnimationFrame(step); else if (u.isConnected) u.textContent = fmt(to); };
   requestAnimationFrame(step);
+}
+
+// 카드 결제 → 영수증: 웹은 문자를 몰래 읽을 수 없어서, 폰이 문자를 앱에 넘겨주게 한 번 설정한다
+export function autoSheet() {
+  const base = location.origin + location.pathname;
+  sheet(`<h2>카드 쓰면 바로 찍기</h2>
+    <p class="sub" style="margin:0 0 10px">결제 문자가 오면 금액과 가게 이름이 채워진 입력 화면이 열려요. 확인하고 한 번만 누르면 돼요.</p>
+    <div class="howto"><b>아이폰 (단축어 앱)</b>
+      <ol><li>단축어 앱 → 자동화 → 새로운 자동화 → <b>메시지</b></li>
+      <li>'메시지에 다음 포함'에 <b>승인</b> → <b>즉시 실행</b></li>
+      <li>동작 <b>URL 인코딩</b> (입력: 단축어 입력의 메시지)</li>
+      <li>동작 <b>URL 열기</b>: 아래 주소 뒤에 인코딩된 텍스트</li></ol>
+      <div class="field"><input id="aurl" readonly value="${esc(base)}?text="><button class="send" id="acp">복사</button></div></div>
+    <div class="howto"><b>안드로이드</b>
+      <ol><li>크롬 메뉴 → <b>홈 화면에 추가</b>(앱 설치)</li>
+      <li>카드 문자를 길게 눌러 <b>공유</b> → <b>탕진영수증</b></li></ol></div>
+    <div class="howto"><b>바로 지금</b>
+      <ol><li>문자를 길게 눌러 복사 → 입력 화면의 <b>카드 문자 붙여넣기</b></li></ol></div>
+    <p class="sub" style="margin-top:10px">문자는 이 폰 안에서만 읽고, 금액·가게 이름만 영수증에 올라가요. 앱으로 나오면 안드로이드는 결제 알림을 바로 읽을 수 있어요.</p>`, (box) => {
+    $('#acp', box).onclick = async () => { try { await navigator.clipboard.writeText($('#aurl', box).value); toast('주소를 복사했어요'); } catch { $('#aurl', box).select(); } };
+  });
 }
