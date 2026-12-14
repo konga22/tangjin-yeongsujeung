@@ -1,7 +1,7 @@
 // 월말 공동 영수증 9:16 카드. 화면용 캔버스와 저장용 이미지가 같은 그림이다(1080×1920).
 import * as store from './store.js';
 import { S, go, view, D } from './app.js';
-import { $, won, inviteLink, shortLabel, toast } from './ui.js';
+import { $, won, inviteLink, shortLabel, toast, cut } from './ui.js';
 import { topKinds, classify } from './classify.js';
 
 const W = 1080, H = 1920, PX = 100, PW = 880, PT = 270, PB = 1580;   // 종이: 위 250·아래 340은 스토리 UI에 가려지므로 비운다
@@ -47,7 +47,7 @@ export async function drawCard(cv, d) {
   T(c.ym, C, 470, `500 30px ${MONO}`, SUB, 'center');
   dash(g, 505);
   c.top5.forEach((it, i) => {
-    const y = 570 + i * 64; const nm = it.name.length > 9 ? it.name.slice(0, 9) + '…' : it.name; T(nm, PX + 50, y, `600 36px ${SANS}`, INK);
+    const y = 570 + i * 64; const nm = Array.from(it.name).length > 9 ? cut(it.name, 9) + '…' : it.name; T(nm, PX + 50, y, `600 36px ${SANS}`, INK);
     const v = c.hide ? `${it.amount}개` : won(it.amount); g.font = `500 36px ${MONO}`; const w = g.measureText(v).width; T(v, PX + PW - 50, y, `500 36px ${MONO}`, INK, 'right');
     g.font = `600 36px ${SANS}`; const nw = g.measureText(nm).width; g.fillStyle = 'rgba(25,31,40,.3)'; for (let x = PX + 50 + nw + 18; x < PX + PW - 50 - w - 18; x += 14) g.fillRect(x, y - 6, 4, 4);
   });

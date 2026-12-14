@@ -1,6 +1,7 @@
 // 카드 결제 문자(알림) 한 통에서 금액과 가게 이름을 꺼낸다. 웹은 문자를 직접 못 읽으니,
 // 붙여넣기 · 안드로이드 공유(share_target) · 아이폰 단축어(?text= 또는 ?amt=&shop=)로 들어온 글을 여기서 읽는다.
 // 못 읽으면 null. 취소 문자면 { cancel: true }.
+import { cut } from './ui.js';
 const NOISE = /(\[?web발신\]?|카드|체크|신용|승인|일시불|할부|\d+개월|누적|잔액|사용|결제|님|본인|해외|국내|금액|원\b)/gi;
 const DATE_TIME = /\d{1,2}[/.-]\d{1,2}(?:\s*\(?[월화수목금토일]\)?)?\s+\d{1,2}:\d{2}(?::\d{2})?/;
 
@@ -26,7 +27,7 @@ export function parseCardSms(raw) {
     shop = lines.filter((l) => l && !/\*/.test(l)).sort((a, b) => b.length - a.length)[0] || '';
   }
   shop = clean(shop);
-  return { amount, shop: shop.slice(0, 15) };
+  return { amount, shop: cut(shop, 15) };
 }
 
 function clean(s) {

@@ -1,6 +1,6 @@
 import * as store from './store.js';
 import { S, go, render, view, D } from './app.js';
-import { $, esc, won, pickFile, shrink, toast } from './ui.js';
+import { $, esc, won, pickFile, shrink, toast, cut } from './ui.js';
 import { parseCardSms } from './cardsms.js';
 
 const A = { photo: null, amount: '', coins: 0, name: '' };
@@ -27,7 +27,7 @@ export function addStep1() {
 export function addStep2(m, q) {
   const d = D(), hide = d.room.hide_amount, freq = store.frequent(d);
   if (q && (q.get('text') || q.get('amt'))) {
-    const r = q.get('text') ? parseCardSms(q.get('text')) : { amount: +String(q.get('amt')).replace(/\D/g, ''), shop: (q.get('shop') || '').slice(0, 15) };
+    const r = q.get('text') ? parseCardSms(q.get('text')) : { amount: +String(q.get('amt')).replace(/\D/g, ''), shop: cut(q.get('shop'), 15) };
     if (r?.cancel) toast('취소 문자예요. 영수증에 안 찍었어요');
     else if (r && r.amount > 0) { A.amount = String(Math.min(r.amount, 9999999)); if (r.shop) A.name = r.shop; }
     else toast('문자에서 금액을 못 찾았어요. 직접 눌러 주세요');

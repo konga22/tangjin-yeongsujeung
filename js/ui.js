@@ -56,3 +56,6 @@ export function fakePhoto(label, hue) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="160" height="160" fill="hsl(${hue} 32% 80%)"/><circle cx="118" cy="40" r="46" fill="hsl(${hue} 36% 70%)"/><text x="80" y="104" font-size="64" font-family="sans-serif" font-weight="700" text-anchor="middle" fill="hsl(${hue} 30% 28%)">${esc(label)}</text></svg>`;
   return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
 }
+
+// 글자 n개로 자르기. slice는 이모지를 반쪽으로 잘라(\ud83d) 화면에 ?가 뜨고 저장이 거절될 수 있어 글자 단위로 자른다.
+export const cut = (s, n) => Array.from(String(s ?? '')).slice(0, n).join('');
