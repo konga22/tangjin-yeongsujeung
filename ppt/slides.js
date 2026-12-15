@@ -29,9 +29,9 @@ export const SLIDES = [
     </div>` },
 
   { tag: '핵심 작업 완료', cls: 'demo', html: `<div>
-    <h2>처음 연 사람이 살까 말까를 올리고 도장을 받기까지</h2>
+    <h2>처음 연 사람이 친구 도장을 받기까지</h2>
     <div class="flow"><span>링크 열기</span><i></i><span>예시 방 구경</span><i></i><span>내 방 만들기</span><i></i><span>상품 주소 붙이기</span><i></i><span>사라·참아 도장</span></div>
-    <p class="lead">처음 열면 예시 방 ‘자취 4인방’이 바로 열려 어떻게 쓰는지 먼저 보인다. 오른쪽은 지금 돌아가는 실제 앱이고, QR을 찍으면 같은 화면이 휴대폰에서 열린다.</p>
+    <p class="lead">처음 열면 사용법 다섯 장을 넘긴 뒤 예시 방 ‘자취 4인방’이 열려, 어떻게 쓰는지 먼저 보인다. 오른쪽은 지금 돌아가는 실제 앱이고, QR을 찍으면 같은 화면이 휴대폰에서 열린다.</p>
     <div class="qr"><span id="qr"></span><div><p class="url" data-url></p><p>설치 없이 바로</p></div></div>
     <p class="newtab"><a href="/" target="_blank" rel="noopener">새 탭에서 열기</a> · 사진 고르기가 슬라이드 안에서 막히면</p></div>
     <div class="live" id="live"><iframe title="탕진영수증 실제 앱" data-src="/"></iframe></div>` },

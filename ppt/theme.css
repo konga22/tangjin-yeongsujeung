@@ -17,3 +17,5 @@
 .qr svg { background: #fff; padding: 8px; border-radius: 8px; }
 /* 앱 이름이 다섯 글자라 표지 제목 크기를 줄여 한 줄로 */
 .cover h1 { font-size: clamp(56px, 8.4vw, 168px); white-space: nowrap; }
+/* 어두운 바탕에서 시연 폰의 가장자리가 보이게 */
+.live { box-shadow: 0 0 0 1px rgba(255, 255, 255, .16), 0 24px 60px rgba(0, 0, 0, .55); }
