@@ -1,0 +1,19 @@
+/* 탕진영수증 발표 자료 색·글꼴: 앱(css/dark.css 미드나잇 POS)과 같은 값. 무광 블랙 · 초크 글자 · 버밀리온 한 가지(아낀 돈만 라임) · Pretendard + 숫자 Space Grotesk */
+:root {
+  --bg: #0D0E10; --ink: #F4F4F0; --sub: rgba(244, 244, 240, .6); --accent: #FF3B1F; --lime: #C8FF2E; --line: rgba(244, 244, 240, .12); --soft: #181A1E;
+  --font: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', sans-serif;
+  --num: 'Space Grotesk', 'Pretendard Variable', sans-serif; --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+}
+/* 표지 그림: 초크색 영수증 한 장과 '탕진 확정' 검인(앱의 9:16 월말 카드 모양) */
+.motif { aspect-ratio: 3 / 4; position: relative; }
+.motif .rcpt { position: absolute; inset: 4% 14%; background: #EDEDE7; color: #0D0E10; transform: rotate(-2.5deg); padding: 9% 9%; font-family: var(--mono); font-size: clamp(11px, .95vw, 17px); line-height: 2; }
+.motif .rcpt b { display: block; color: #0D0E10; font-family: var(--font); font-size: 1.35em; margin-bottom: .6em; }
+.motif .rcpt p { display: flex; justify-content: space-between; border-bottom: 1px dashed rgba(13, 14, 16, .25); }
+.motif .rcpt .t { margin-top: .8em; font-family: var(--num); font-weight: 700; font-size: 2.1em; border: 0; }
+.motif .rcpt .s { color: #0D0E10; background: var(--lime); padding: 0 .4em; border: 0; }
+.motif .seal { position: absolute; right: 6%; bottom: 10%; border: 3px double var(--accent); color: var(--accent); font-weight: 700; font-size: clamp(14px, 1.4vw, 26px); padding: .3em .7em; transform: rotate(-12deg); }
+/* 어두운 바탕에서도 QR이 찍히게 흰 바탕을 깐다 */
+.qr svg { background: #fff; padding: 8px; border-radius: 8px; }
+/* 앱 이름이 다섯 글자라 표지 제목 크기를 줄여 한 줄로 */
+.cover h1 { font-size: clamp(56px, 8.4vw, 168px); white-space: nowrap; }
