@@ -8,7 +8,10 @@ export const SLIDES = [
     <p class="sub">살까 말까는 친구한테 묻고, 쓴 돈은 영수증으로</p>
     <p class="lead">친구 방에 사고 싶은 물건을 올려 ‘사라·참아’ 도장을 받고, 결국 쓴 돈은 한 달 영수증 한 장으로 뽑는 웹앱</p>
     <p class="by">김민상 · 2026년 12월</p></div>
-    <div class="motif" aria-hidden="true"><div class="rcpt"><b>12월 탕진 영수증</b><p><span>마라탕</span><span>14,000</span></p><p><span>무드등</span><span>39,000</span></p><p><span>택시</span><span>11,200</span></p><p class="t"><span>482,000</span></p><p class="s"><span>아낀 돈</span><span>+64,000</span></p></div><span class="seal">탕진 확정</span></div>` },
+    <div class="motif" aria-hidden="true">
+      <div class="poster"><em>12</em><div class="paper"><b>탕진영수증</b><small>자취 4인방 · 2026.12</small><p><span>자취방 무드등</span><span>52,400</span></p><p><span>마라탕</span><span>14,000</span></p><p><span>택시</span><span>11,200</span></p><p class="t">482,000<u>원</u></p><p class="s">친구 덕분에 아낀 돈 64,000원</p><span class="seal">탕진 확정</span></div></div>
+      <div class="ccard"><div class="img"><span class="no">1 / 3</span><svg class="xmark" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M10 12 C32 28 58 60 90 86 C93 88 94 92 91 93"/><path d="M88 6 C66 32 36 62 12 90 C9 93 6 91 7 88"/></svg><span class="pile"><span class="stp">참아</span><span class="stp">참아</span><span class="stp">사라</span><span class="stp">참아</span></span></div><div class="ti">자취방 무드등 (우드)</div><div class="pr">52,400원</div><div class="who">하은 · 새벽 2:14</div><div class="two"><span>사라</span><span class="on">참아</span></div></div>
+    </div>` },
 
   { covers: ['사용자의 불편'], html: `
     <h2>충동구매는 혼자 결정하고,<br>후회도 혼자 한다</h2>

@@ -5,14 +5,33 @@
   --num: 'Space Grotesk', 'Pretendard Variable', sans-serif; --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
   --ease-out: cubic-bezier(.22, 1, .36, 1);
 }
-/* 표지 그림: 초크색 영수증 한 장과 '탕진 확정' 검인(앱의 9:16 월말 카드 모양) */
-.motif { aspect-ratio: 3 / 4; position: relative; }
-.motif .rcpt { position: absolute; inset: 4% 14%; background: #EDEDE7; color: #0D0E10; transform: rotate(-2.5deg); padding: 9% 9%; font-family: var(--mono); font-size: clamp(11px, .95vw, 17px); line-height: 2; }
-.motif .rcpt b { display: block; color: #0D0E10; font-family: var(--font); font-size: 1.35em; margin-bottom: .6em; }
-.motif .rcpt p { display: flex; justify-content: space-between; border-bottom: 1px dashed rgba(13, 14, 16, .25); }
-.motif .rcpt .t { margin-top: .8em; font-family: var(--num); font-weight: 700; font-size: 2.1em; border: 0; }
-.motif .rcpt .s { color: #0D0E10; background: var(--lime); padding: 0 .4em; border: 0; }
-.motif .seal { position: absolute; right: 6%; bottom: 10%; border: 3px double var(--accent); color: var(--accent); font-weight: 700; font-size: clamp(14px, 1.4vw, 26px); padding: .3em .7em; transform: rotate(-12deg); }
+/* 표지 그림: 앱의 실제 두 화면을 그대로 옮김 — 뒤는 월말 9:16 카드(js/card.js: 검은 바탕의 거대한 월 숫자, 지그재그 종이, 합계 밑 빨간 줄, '탕진 확정' 검인), 앞은 사말까 상품 카드(css/app.css .ccard: 예시 사진, 참아가 많으면 X 표, 도장 더미, 사라·참아 버튼) */
+.motif { position: relative; aspect-ratio: 4 / 5; --paper: #F4F4F0; }
+.motif .poster { position: absolute; left: 0; top: 0; width: 62%; aspect-ratio: 9 / 16; background: #0D0E10; border-radius: 6px; overflow: hidden; box-shadow: 0 0 0 1px rgba(244,244,240,.1); }
+.motif .poster em { position: absolute; left: 50%; top: 4%; transform: translateX(-50%); line-height: .8; font: 700 clamp(120px, 15vw, 260px)/1 var(--num); font-style: normal; color: #1D2024; }
+.motif .paper { position: absolute; left: 9%; right: 9%; top: 14%; bottom: 18%; background: var(--paper); color: #191F28; transform: rotate(-2.5deg); padding: 9% 8%; box-shadow: 0 6px 24px rgba(0,0,0,.6); font-size: clamp(8px, .72vw, 13px); display: flex; flex-direction: column; gap: .5em; }
+.motif .paper::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 8px; background: conic-gradient(from 135deg at 50% 0, var(--paper) 90deg, #0000 0) 0 0 / 12px 8px repeat-x; }
+.motif .paper b { color: #191F28; text-align: center; font-weight: 800; font-size: 1.9em; }
+.motif .paper small { text-align: center; color: #6B7280; border-bottom: 2px dashed rgba(25,31,40,.35); padding-bottom: .6em; }
+.motif .paper p { margin: 0; display: flex; justify-content: space-between; font-weight: 600; }
+.motif .paper p span:last-child { font-family: var(--num); font-weight: 500; }
+.motif .paper .t { justify-content: center; margin-top: .6em; padding-top: .6em; border-top: 2px dashed rgba(25,31,40,.35); font: 700 2.4em/1 var(--num); text-decoration: underline 4px #FF3B1F; text-underline-offset: 5px; }
+.motif .paper .t u { text-decoration: none; font: 700 .55em var(--font); margin-left: .15em; }
+.motif .paper .s { align-self: flex-start; background: #C8FF2E; font-weight: 700; padding: 0 .4em; margin-top: auto; }
+.motif .paper .seal { position: absolute; right: 8%; bottom: 20%; border: 3px solid #FF3B1F; border-radius: 4px; color: #FF3B1F; font-weight: 900; font-size: 1.5em; padding: .15em .5em; transform: rotate(-11deg); }
+.motif .ccard { position: absolute; right: 0; bottom: 0; width: 56%; background: var(--paper); color: #191F28; border-radius: 2px; padding: 3.2%; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 18px 40px rgba(0,0,0,.6); transform: rotate(1.5deg); }
+.motif .ccard .img { position: relative; aspect-ratio: 1; background: url(../img/mock/lamp.jpg) center / cover; border-radius: 4px; }
+.motif .ccard .no { position: absolute; right: 6px; top: 6px; background: rgba(25,31,40,.72); color: #fff; font: 500 clamp(9px, .7vw, 12px) var(--mono); padding: 2px 6px; border-radius: 4px; }
+.motif .ccard .xmark { position: absolute; inset: 10%; width: 80%; height: 80%; fill: none; stroke: #FF3B1F; stroke-width: 5; stroke-linecap: round; opacity: .9; }
+.motif .ccard .pile { position: absolute; left: 6px; bottom: 6px; display: flex; flex-wrap: wrap; max-width: 80%; }
+.motif .stp { display: inline-block; background: rgba(244,244,240,.92); color: #FF3B1F; border: 1.5px solid #FF3B1F; outline: 1px solid #FF3B1F; outline-offset: 1.5px; border-radius: 3px; padding: 0 5px; margin: 3px; font-size: clamp(10px, .85vw, 15px); font-weight: 800; transform: rotate(-4deg); }
+.motif .stp:nth-child(2n) { transform: rotate(3deg); }
+.motif .ccard .ti { font-weight: 700; font-size: clamp(11px, .95vw, 17px); }
+.motif .ccard .pr { font: 700 clamp(13px, 1.1vw, 20px) var(--num); }
+.motif .ccard .who { font-size: clamp(10px, .75vw, 13px); color: #6B7280; }
+.motif .ccard .two { display: flex; gap: 8px; margin-top: 0; max-width: none; padding-top: 8px; border-top: 1px dashed rgba(25,31,40,.3); }
+.motif .ccard .two span { flex: 1; text-align: center; padding: .35em 0; border: 2px solid #FF3B1F; outline: 1px solid #FF3B1F; outline-offset: 2px; border-radius: 4px; color: #FF3B1F; font-weight: 800; font-size: clamp(11px, .95vw, 17px); transform: rotate(-1.5deg); }
+.motif .ccard .two span.on { background: #FF3B1F; color: #fff; transform: rotate(1.5deg); }
 /* 어두운 바탕에서도 QR이 찍히게 흰 바탕을 깐다 */
 .qr svg { background: #fff; padding: 8px; border-radius: 8px; }
 /* 앱 이름이 다섯 글자라 표지 제목 크기를 줄여 한 줄로 */
