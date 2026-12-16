@@ -105,9 +105,4 @@ export const SLIDES = [
     <h2>살까 말까 할 땐,<br>친구가 <span class="hl">참아</span>라고 찍어 준다</h2>
     <p class="lead" data-url></p>
     <p class="by">감사합니다</p>` },
-  { cls: 'refs', html: `
-    <h2>참고와 출처</h2>
-    <div class="rows">
-      <div><span class="k">11쪽</span><span class="v">시연 방 화면, 광고주는 가상의 ‘예시 은행’. 출처: 국가데이터처 온라인쇼핑 동향(2026.2.2), 금융위 금소법 적용 사례(2021.9.7). Gemini 회의(탕진영수증 018)의 ‘가입당 수수료’ 안을 법 확인 뒤 광고로 바꿨다.</span></div>
-    </div>` },
 ];
