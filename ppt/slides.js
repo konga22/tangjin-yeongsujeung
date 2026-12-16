@@ -22,13 +22,9 @@ export const SLIDES = [
       <div><span class="k">카드사 앱</span><span class="v">숫자만 있다. 웃을 거리도, 같이 볼 친구도 없다</span></div>
     </div>` },
 
-  { covers: ['기존 방식 대비 효용'], html: `
-    <h2>같은 무드등 하나,<br>친구 도장과 영수증 한 줄로 남는다</h2>
-    <div class="two">
-      <div class="side"><h3>단톡방에서는</h3><p>링크를 던지고 “ㅋㅋ 사” 몇 개. 결국 샀는지는 아무도 모르고 기록도 없다.</p></div>
-      <div class="side on withshot"><img class="sideshot" src="img/rev-tang-cart.jpg" alt=""><h3>탕진영수증에서는</h3><p>사말까에 주소를 붙이면 상품 카드가 되고, 친구들이 카드를 옆으로 밀어 사라·참아 도장을 찍는다.</p><p>참았어요를 누르면 그 값이 라임색 ‘아낀 돈’으로 쌓이고, 샀어요를 누르면 탕진 영수증에 한 줄이 찍힌다.</p></div>
-    </div>
-    <p class="note">다시 열 이유도 여기서 생긴다. 밤 10시 결산, 친구가 내 영수증 줄에 찍는 ‘미쳤냐’·‘ㅇㅈ’ 도장, 월말 영수증 이미지 한 장.</p>` },
+  { covers: ['기존 방식 대비 효용'], cls: 'cmp cmp1', html: `
+    <div class="cm-l"><h2>같은 무드등 하나,<br>친구 도장과 영수증 한 줄로 남는다</h2><div class="cm-t"><div class="side"><h3>단톡방에서는</h3><p>링크를 던지고 “ㅋㅋ 사” 몇 개. 결국 샀는지는 아무도 모르고 기록도 없다.</p></div><div class="side on"><h3>탕진영수증에서는</h3><p>사말까에 주소를 붙이면 상품 카드가 되고, 친구들이 카드를 옆으로 밀어 사라·참아 도장을 찍는다.</p><p>참았어요를 누르면 그 값이 라임색 ‘아낀 돈’으로 쌓이고, 샀어요를 누르면 탕진 영수증에 한 줄이 찍힌다.</p></div></div><p class="note">다시 열 이유도 여기서 생긴다. 밤 10시 결산, 친구가 내 영수증 줄에 찍는 ‘미쳤냐’·‘ㅇㅈ’ 도장, 월말 영수증 이미지 한 장.</p></div>
+    <div class="cm-r"><figure class="on"><img src="img/rev-tang-cart.jpg" alt=""><figcaption>탕진영수증에서는</figcaption></figure></div>` },
 
   { covers: ['핵심 작업 완료', '예외 상황 대응'], cls: 'demo', html: `<div>
     <h2>지금 이 앱으로<br>해 보겠습니다</h2>
@@ -42,13 +38,9 @@ export const SLIDES = [
     <p class="newtab"><a href="/" target="_blank" rel="noopener">새 탭에서 열기</a> · 사진 고르기가 슬라이드 안에서 막히면</p></div>
     <div class="live" id="live"><iframe title="탕진영수증 실제 앱" data-src="/"></iframe></div>` },
 
-  { covers: ['조건 변경'], html: `
-    <h2>같은 사말까 글이,<br>올리는 곳 하나로 완전히 달라진다</h2>
-    <p class="lead">올릴 때 기본은 ‘친구끼리만’이다. ‘전국에도 올리기’를 고르면 같은 상품이 모르는 사람들 사이에 익명으로 올라간다.</p>
-    <div class="two">
-      <div class="side on withshot"><img class="sideshot" src="img/rev-tang-cart.jpg" alt=""><h3>친구끼리만</h3><p>내 별명과 한마디가 보이고, 친구들은 사라·참아에 ‘미쳤냐’ 같은 한마디를 단다. 샀는지 참았는지가 우리 방 영수증에 남는다.</p></div>
-      <div class="side withshot"><img class="sideshot" src="img/cmp-tang-all.jpg" alt=""><h3>전국에도 · 익명</h3><p>별명, 방 이름, 방 코드가 나가지 않고 사라·참아 투표만 받는다. 한마디는 없다.</p><p>신고가 3번 쌓이면 숨긴다. 내가 신고한 글은 바로 내 목록에서 빠진다.</p></div>
-    </div>` },
+  { covers: ['조건 변경'], cls: 'cmp cmp2', html: `
+    <div class="cm-l"><h2>같은 사말까 글이,<br>올리는 곳 하나로 완전히 달라진다</h2><p class="lead">올릴 때 기본은 ‘친구끼리만’이다. ‘전국에도 올리기’를 고르면 같은 상품이 모르는 사람들 사이에 익명으로 올라간다.</p><div class="cm-t"><div class="side on"><h3>친구끼리만</h3><p>내 별명과 한마디가 보이고, 친구들은 사라·참아에 ‘미쳤냐’ 같은 한마디를 단다. 샀는지 참았는지가 우리 방 영수증에 남는다.</p></div><div class="side"><h3>전국에도 · 익명</h3><p>별명, 방 이름, 방 코드가 나가지 않고 사라·참아 투표만 받는다. 한마디는 없다.</p><p>신고가 3번 쌓이면 숨긴다. 내가 신고한 글은 바로 내 목록에서 빠진다.</p></div></div></div>
+    <div class="cm-r"><figure class="on"><img src="img/rev-tang-cart.jpg" alt=""><figcaption>친구끼리만</figcaption></figure><figure><img src="img/cmp-tang-all.jpg" alt=""><figcaption>전국에도 · 익명</figcaption></figure></div>` },
 
   { covers: ['예외 상황 대응'], html: `
     <h2>이상한 주소를 넣거나 연타해도<br>영수증은 꼬이지 않는다</h2>
@@ -97,10 +89,9 @@ export const SLIDES = [
     </div>
     <p class="note">예시 방 3개(자취 4인방 등)는 이 기기에만 있는 연출 데이터이고, 서버의 시험 방은 시험 뒤 지웠다. 바깥 사용자는 아직 없다.</p>` },
 
-  { covers: ['수익 모델'], html: `
-    <div class="revtop"><h2>‘참았어요’를 누른 순간이<br>광고 자리가 된다</h2><div class="money"><div><b>한 회사만</b><span>여러 상품을 비교·추천하면 금소법상 판매중개라 등록 필요</span></div><div><b>211조 원</b><span>국내 모바일쇼핑 거래액(2025)</span></div><div><b>제휴 안 함</b><span>산 만큼 수수료를 받으면 앱이 ‘사라’를 부추긴다</span></div></div></div>
-    <div class="shots"><figure><img src="img/rev-tang-cart.jpg" alt=""><figcaption><b>사말까</b>친구들 사라·참아 도장 뒤 내가 정한다</figcaption></figure><figure><img src="img/rev-tang-saved.jpg" alt=""><figcaption><b>참았어요 직후</b>아낀 돈 쪽지와 ‘광고’ 한 칸</figcaption></figure></div>
-    <p class="note tiny">시연 방 화면, 광고주는 가상의 ‘예시 은행’. 출처: 국가데이터처 온라인쇼핑 동향(2026.2.2), 금융위 금소법 적용 사례(2021.9.7). Gemini 회의(탕진영수증 018)의 ‘가입당 수수료’ 안을 법 확인 뒤 광고로 바꿨다.</p>` },
+  { covers: ['수익 모델'], cls: 'rev', html: `
+    <div class="rv-l"><h2>‘참았어요’를 누른 순간이<br>광고 자리가 된다</h2><div class="nums"><div><b>한 회사만</b><span>광고주는 한 곳(금소법)</span></div><div><b>211조 원</b><span>모바일쇼핑(2025)</span></div><div><b>제휴 안 함</b><span>사라 부추김 없음</span></div></div></div>
+    <div class="rv-r"><figure><img src="img/rev-tang-cart.jpg" alt=""><figcaption>사말까</figcaption></figure><figure><img src="img/rev-tang-saved.jpg" alt=""><figcaption>참았어요 직후</figcaption></figure></div>` },
 
   { covers: ['외부 공개 판단'], html: `
     <h2>링크만 받은 친구도<br>여기까지는 혼자 쓸 수 있다</h2>
@@ -114,4 +105,9 @@ export const SLIDES = [
     <h2>살까 말까 할 땐,<br>친구가 <span class="hl">참아</span>라고 찍어 준다</h2>
     <p class="lead" data-url></p>
     <p class="by">감사합니다</p>` },
+  { cls: 'refs', html: `
+    <h2>참고와 출처</h2>
+    <div class="rows">
+      <div><span class="k">11쪽</span><span class="v">시연 방 화면, 광고주는 가상의 ‘예시 은행’. 출처: 국가데이터처 온라인쇼핑 동향(2026.2.2), 금융위 금소법 적용 사례(2021.9.7). Gemini 회의(탕진영수증 018)의 ‘가입당 수수료’ 안을 법 확인 뒤 광고로 바꿨다.</span></div>
+    </div>` },
 ];
