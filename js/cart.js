@@ -1,7 +1,7 @@
 import * as store from './store.js';
 import * as R from './remote.js';
 import { S, go, view, D, headHtml, bindHead, timeOpen  } from './app.js';
-import { $, esc, won, ago, toast, pickFile, shrink, haptic, todayKey, reduceMotion, cut } from './ui.js';
+import { $, esc, won, ago, toast, pickFile, shrink, haptic, todayKey, reduceMotion, cut, sheet } from './ui.js';
 import { stampSheet } from './home.js';
 import { maybeTour } from './tutorial.js';
 
@@ -98,7 +98,7 @@ async function decide(c, status) {
     if (status === 'bought') {
       const dd = D(); store.addItem(S.code, { name: cut(c.title || '상품', 15), amount: c.price || 0, kind: 'spend', photo: c.image }).catch(() => toast('영수증에 못 올렸어요'));
       S.printItem = dd.items[dd.items.length - 1]; go('#/money');
-    } else { toast(`아낀 돈 +${won(c.price || 0)}원`); haptic([20]); drawCart(); }
+    } else { haptic([20]); drawCart(); savedSheet(c); }
   } catch { toast('바꾸지 못했어요'); drawCart(); }
 }
 async function addByUrl(raw) {
@@ -257,4 +257,40 @@ function bindSwipeVote(el) {
     }, 420);
   };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+}
+
+/* ---------- 참았어요 직후: 아낀 돈 쪽지 + 광고 한 칸 (수익 모델, 2026-12-16) ----------
+   발표 수익 모델: '참았어요'를 누른 순간 은행·증권사 한 곳의 광고 한 칸. 여러 상품을 비교·추천하면 금소법상 판매중개라
+   한 회사 광고만, 늘 '광고' 표시. 시제품이라 광고주는 가상의 '예시 은행'이고 누르면 안내만 한다. */
+function savedSheet(c) {
+  const d = D(), now = new Date(), inM = (ts) => { const x = new Date(ts); return x.getFullYear() === now.getFullYear() && x.getMonth() === now.getMonth(); };
+  const mine = (x) => x.author_id === store.me.uid;
+  const saved = d.carts.filter((x) => mine(x) && (x.status === 'saved' || x.id === c.id) && inM(x.created_at)).reduce((n, x) => n + (+x.price || 0), 0);
+  const spent = d.items.filter((x) => mine(x) && x.kind === 'spend' && inM(x.created_at)).reduce((n, x) => n + (+x.amount || 0), 0);
+  const max = Math.max(1, saved, spent), amt = +c.price || 0;
+  const rate = 2.0, month = Math.round(amt * rate / 100 / 12);
+  sheet(`<div class="savedslip">
+      <div class="ss-paper mono">
+        <div class="ss-row"><span>${esc(cut(c.title || '상품', 18))}</span><span>${won(amt)}</span></div>
+        <div class="ss-dash"></div>
+        <div class="ss-big"><span>아낀 돈</span><b>+${won(amt)}원</b></div>
+        <i class="ss-stamp">참았어요</i>
+      </div>
+      <h3>${now.getMonth() + 1}월, 나는</h3>
+      <div class="ss-bars">
+        <div><span>쓴 돈</span><i style="width:${(spent / max * 100).toFixed(1)}%"></i><b class="mono">${won(spent)}</b></div>
+        <div class="sv"><span>아낀 돈</span><i style="width:${(saved / max * 100).toFixed(1)}%"></i><b class="mono">${won(saved)}</b></div>
+      </div>
+      <div class="ss-ad">
+        <em>광고</em>
+        <b>방금 아낀 ${won(amt)}원, 파킹통장에 옮겨 둘까요?</b>
+        <span>예시 은행 파킹통장 · 연 ${rate.toFixed(1)}%면 한 달에 약 ${won(month)}원(예시)</span>
+        <button data-ad>예시 은행에서 보기</button>
+      </div>
+      <p class="ss-note">광고는 한 회사만 보여요. 여러 상품을 비교·추천하지 않아요.</p>
+      <button class="big" data-close>닫기</button>
+    </div>`, (box, close) => {
+    $('[data-close]', box).onclick = close;
+    $('[data-ad]', box).onclick = () => toast('시제품: 여기서 광고주 화면으로 넘어가요');
+  });
 }
