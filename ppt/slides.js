@@ -70,16 +70,19 @@ export const SLIDES = [
     </div>
     <p class="note">기능 제안은 더 조심했다. Gemini가 더 낸 월 목표 게이지, 아낀 돈을 커피·국밥으로 바꿔 보기, 새벽 충동구매 자동 표시는 앱이 하는 일이 바뀌어서 넣지 않고 사용자 결정으로 남겼다.</p>` },
 
-  { covers: ['Git으로 확인한 개선'], html: `
+  { covers: ['Git으로 확인한 개선'], cls: 'prf', html: `
+    <div class="pf-l">
     <h2>실제 쇼핑몰 주소 15개를 붙여 보니,<br>제대로 읽힌 건 2개뿐이었다</h2>
     <div class="rows">
       <div><span class="k">본 것</span><span class="v">쿠팡, 29CM, 네이버 스마트스토어, 무신사 상품 주소를 붙이면 상품 대신 “모든 취향 곁에, 29CM” 같은 첫 화면 제목이 카드에 붙었다. 15개 중 제대로 읽힌 것은 오늘의집 2개뿐</span></div>
       <div><span class="k">원인</span><span class="v">큰 쇼핑몰은 로봇에게 상품 정보를 안 준다. 앱은 무엇이 오든 제목으로 믿었다</span></div>
-      <div><span class="k">커밋 fd3a54d</span><span class="v">js/cart.js 8줄 추가, 4줄 삭제. 상품이 아닌 제목은 버리고, 못 읽은 쇼핑몰은 캡처 올리기 안내로 바로 넘긴다</span></div>
+      <div><span class="k">해결</span><span class="v">상품이 아닌 제목은 버리고, 못 읽은 쇼핑몰은 캡처 올리기 안내로 바로 넘기게 했다</span></div>
     </div>
-    <p class="note">방금 시연에서 쿠팡 주소가 캡처 안내로 넘어간 것이 이 커밋이다. 12월 12일부터 나흘 동안 커밋 56개, 그중 버그 수정이 12개다. 서버가 화면이 보낸 사용자 번호를 믿어 남의 도장을 덮어쓸 수 있던 보안 문제도 익명 로그인으로 막았다.</p>` },
+    <p class="note">커밋 fd3a54d(js/cart.js 8줄 추가·4줄 삭제). 방금 시연에서 쿠팡 주소가 캡처 안내로 넘어간 것이 이 커밋이다. 12월 12일부터 나흘 동안 커밋 56개, 그중 버그 수정이 12개다. 서버가 화면이 보낸 사용자 번호를 믿어 남의 도장을 덮어쓸 수 있던 보안 문제도 익명 로그인으로 막았다.</p></div>
+    <figure class="pf-r"><img src="img/proof-git.png" alt="고친 커밋과 그날 시험 기록을 12월 17일 다시 실행한 화면"></figure>` },
 
-  { covers: ['실제 사용 사례'], html: `
+  { covers: ['실제 사용 사례'], cls: 'prf', html: `
+    <div class="pf-l">
     <h2>자취 친구들에게 건네기 전에,<br>배포한 주소에서 한 바퀴를 다 돌았다</h2>
     <div class="rows">
       <div><span class="k">한 바퀴</span><span class="v">방 만들기, 방금 쓴 것 찍기, 사말까 올리기, 초대 링크로 새 사람 들어오기, ‘미쳤냐’ 도장, 참아와 한마디, 이달 영수증 뽑기(1080×1920)까지 걸린 오류 0</span></div>
@@ -87,7 +90,8 @@ export const SLIDES = [
       <div><span class="k">자동 분류</span><span class="v">품목 이름 42개를 넣어 42개 모두 맞는 칸(식비·쇼핑 등)으로 갔다. 사전을 아는 사람이 쓴 예시라 낙관적인 숫자다</span></div>
       <div><span class="k">들은 말로 고친 것</span><span class="v">“도장이 AI 느낌”이라는 말에 그림 도장을 빼고 글자 딱지로, “사말까가 메인이어야” 한다는 말에 첫 화면을 바꿨다</span></div>
     </div>
-    <p class="note">예시 방 3개(자취 4인방 등)는 이 기기에만 있는 연출 데이터이고, 서버의 시험 방은 시험 뒤 지웠다. 바깥 사용자는 아직 없다.</p>` },
+    <p class="note">예시 방 3개(자취 4인방 등)는 이 기기에만 있는 연출 데이터이고, 서버의 시험 방은 시험 뒤 지웠다. 바깥 사용자는 아직 없다.</p></div>
+    <figure class="pf-r"><img src="img/proof-use.png" alt="시험 기록과 다시 돌린 시험을 12월 17일 실행한 화면"></figure>` },
 
   { covers: ['수익 모델'], cls: 'rev', html: `
     <div class="rv-l"><h2>‘참았어요’를 누른 순간이<br>광고 자리가 된다</h2><div class="nums"><div><b>한 회사만</b><span>광고주는 한 곳(금소법)</span></div><div><b>211조 원</b><span>모바일쇼핑(2025)</span></div><div><b>제휴 안 함</b><span>사라 부추김 없음</span></div></div></div>
